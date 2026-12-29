@@ -1,0 +1,25 @@
+const pw=require('playwright-core'),url=require('url'),assert=require('assert/strict')
+;(async()=>{
+ const b=await pw.chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+ try{
+ let p=await b.newPage({viewport:{width:960,height:540},offline:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await p.goto(url.pathToFileURL(require('path').resolve('HavvaSimulator.html')).href)
+ await p.waitForSelector('#splash.in',{timeout:20000});await p.waitForTimeout(700)
+ await p.screenshot({path:'qa/splash.jpg',quality:92})
+ await p.waitForSelector('#start',{timeout:20000});await p.waitForTimeout(650)
+ assert.equal(await p.evaluate(()=>typeof window.test),'undefined')
+ await p.screenshot({path:'qa/title.jpg',quality:92})
+ await p.click('#start');await p.waitForSelector('#hud')
+ await p.waitForFunction(()=>document.querySelector('#hour').innerText.length>2)
+ await p.waitForTimeout(2600);await p.screenshot({path:'qa/play.jpg',quality:92})
+ await p.keyboard.press('m');await p.waitForSelector('#map')
+ await p.keyboard.press('m');await p.keyboard.press('h');await p.waitForSelector('#box')
+ await p.keyboard.press('Escape')
+ await p.keyboard.down('Shift');await p.keyboard.down('w')
+ await p.waitForFunction(()=>document.querySelector('#objective').innerText.includes('11/A'),null,{timeout:90000})
+ await p.keyboard.up('w');await p.keyboard.up('Shift')
+ assert.deepEqual(errors,[]);console.log('PASS / offline release, menu, start, map, help, school entry')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

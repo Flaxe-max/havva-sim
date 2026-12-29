@@ -1,0 +1,31 @@
+const pw=require('playwright-core'),url=require('url'),assert=require('assert/strict')
+;(async()=>{
+const b=await pw.chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:1152,height:648},offline:true})
+const fails=[]
+p.on('pageerror',e=>{console.log(e);fails.push(e.message)})
+p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(-1080));fails.push(m.text())}})
+await p.goto(url.pathToFileURL(require('path').resolve('qa/test.html')).href)
+await p.waitForFunction(()=>window.test)
+const press=k=>p.keyboard.press(k)
+const step=async n=>p.evaluate(n=>{for(let i=0;i<n;i++)test.frame(.06)},n)
+const snap=async name=>{await p.waitForTimeout(420);await p.screenshot({path:'qa/'+name+'.jpg',quality:93});console.log(name,await p.evaluate(()=>[test.status.mode,test.park.state]))}
+await press('Enter');await p.evaluate(()=>test.teleport(-90,179));await press('e');await p.mouse.move(576,324)
+await p.keyboard.down('Tab');await p.mouse.move(582,110);await snap('wheel');await p.keyboard.up('Tab')
+await snap('studio')
+await p.mouse.down({button:'right'});await step(4);await snap('scope')
+await p.mouse.down();await step(1);await p.mouse.up();await snap('fired')
+await p.mouse.up({button:'right'})
+await press('r')
+await p.waitForFunction(()=>test.park.state.mag[0]===12)
+assert.equal(await p.evaluate(()=>test.park.state.mag[0]),12)
+await p.keyboard.down('Tab');await press('2');await p.keyboard.up('Tab');await snap('second')
+await p.keyboard.down('Tab');await press('3');await p.keyboard.up('Tab');await snap('third')
+await press('Escape')
+assert.equal((await p.evaluate(()=>test.status.mode)),'hud')
+assert((await p.evaluate(()=>test.park.state.hits))>=1)
+assert.deepEqual(fails,[])
+console.log('PASS')
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

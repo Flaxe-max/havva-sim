@@ -1,0 +1,37 @@
+<style>
+.mobile{overscroll-behavior:none;-webkit-touch-callout:none}
+#pad{--unit:clamp(41px,11.7vh,69px);position:fixed;inset:0;z-index:12;pointer-events:none}
+#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+#drag{inset:0;z-index:-1}
+#joystick{width:calc(2.68 * var(--unit));aspect-ratio:1;left:calc(5% + env(safe-area-inset-left));bottom:8%;border-radius:100%;background:#0c1d3069;box-shadow:0 0 0 2px #fff6;display:grid;place-items:center}
+#joystick i{background:#f5f7fff0;width:40%;aspect-ratio:1;border-radius:100%;box-shadow:0 3px 9px #10223469}
+#pad button{height:var(--unit);width:var(--unit);border-radius:50%;display:grid;place-items:center;color:white;border:1px solid #ffffff80;background:#0c192dc2;font:calc(.32 * var(--unit)) BC;padding:0;letter-spacing:0}
+#pad button.accent,#pad button:active{background:#ffcf42;color:#101a28}
+.mobile #shortcuts,.mobile #street,.mobile #menu footer,.mobile #time .small,.mobile #discBottom{display:none}
+.mobile #radar{width:min(22vh,13vw);left:3%;top:5%;bottom:auto}
+.mobile #time{right:2%;top:16%;font-size:12px}
+.mobile #clock{font-size:21px}
+.mobile #job{left:17%;max-width:38%;padding:3px 8px;top:4%}
+.mobile #objective,.mobile #episode,.mobile #life,.mobile #dispatch,.mobile #weatherText{font-size:13px}
+.mobile #life{top:auto;bottom:2%}
+.mobile #action{bottom:11%;font-size:11px;padding:4px;max-width:41%;white-space:normal}
+.mobile #wanted{font-size:16px;top:33%}
+.mobile #toast{font-size:16px;top:23%;max-width:60%}
+.mobile #speed,.mobile #townAmmo{right:35%;bottom:18%;font-size:22px}
+.mobile #mapLayer{padding:2%;grid-template-columns:1fr 31vw}
+.mobile #mapLayer aside{height:94vh}
+.mobile #mapLayer aside h2{font-size:29px}
+.mobile #menu{padding-left:6%}
+.mobile #menu h1{font-size:17vh;margin:1.5vh 0 3vh}
+.mobile #menu .navLine button{height:8vh;margin:0;font-size:16px}
+.mobile #menu .stamp,.mobile #menu .rightMark{top:3%;font-size:12px}
+.mobile #menu .tag{visibility:hidden}
+.mobile #box,.mobile #prefs{overflow:auto;max-height:100dvh}
+.mobile #box h2,.mobile #prefs h2{font-size:31px}
+.mobile #box button{min-height:38px;font-size:17px}
+.mobile #prefs{display:block;padding:4vh 6vw}
+.mobile #device{height:94dvh}
+.mobile #discTop{font-size:14px}
+.mobile #wheel{touch-action:none}
+@media(orientation:portrait){.mobile:after{content:'Oynamak için telefonu yatay çevir';position:fixed;inset:0;background:#111c29;color:#ffda59;font:6vw BC;display:grid;place-items:center;z-index:100}}
+</style>

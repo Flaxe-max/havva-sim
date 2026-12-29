@@ -1,0 +1,51 @@
+name: Build iOS IPA (Fast Native)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build web bundle and sync into iOS bundle
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npm run ios:prepare
+
+      - name: Build native Swift iOS app (Release iphoneos)
+        run: |
+          xcodebuild \
+            -project ios/HavvaSimulator.xcodeproj \
+            -scheme HavvaSimulator \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package HavvaSimulator.ipa
+        run: |
+          mkdir -p build/ipa build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/HavvaSimulator.app build/Payload/
+          cd build && zip -qr -9 ipa/HavvaSimulator.ipa Payload
+          ls -lh ipa/HavvaSimulator.ipa
+
+      - name: Upload HavvaSimulator.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HavvaSimulator-iOS-IPA
+          path: build/ipa/HavvaSimulator.ipa
+          retention-days: 30

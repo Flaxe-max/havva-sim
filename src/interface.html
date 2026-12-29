@@ -1,0 +1,234 @@
+<style>
+:root{--y:#ffd547;--paper:#fffaf0;--ink:#0c1520}
+body{background:#0c1623;font-family:'Segoe UI',sans-serif}
+#menu{background:linear-gradient(94deg,#070f1df2 0%,#0b1526e0 28%,#0d192c78 52%,#0c172826 78%,transparent 100%),linear-gradient(0deg,#08111ee0 0%,transparent 28%,transparent 82%,#070e1bb8 100%),url(KEYART_IMG) center/cover no-repeat;padding-left:6.2vw}
+#menu .stamp{top:5%;font-size:15px;background:#0b1526a8;backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;border:1px solid #ffffff1f}
+#menu .tag{letter-spacing:4px;font-size:clamp(13px,1.08vw,21px);text-shadow:0 2px 10px #000}
+#menu h1{font-size:min(12.2vw,18.4vh);margin:1.6vh 0 4.4vh -.025em;line-height:.82;filter:drop-shadow(0 10px 26px #060b14d9)}
+#menu h1 span{letter-spacing:.018em;background:linear-gradient(180deg,#ffe47a,#ffb636);-webkit-background-clip:text;color:transparent;text-shadow:none}
+#menu .navLine{display:flex;flex-direction:column;gap:6px}
+#menu .navLine button{position:relative;clip-path:none;width:min(27vw,370px);min-width:255px;display:flex;justify-content:flex-start;align-items:center;height:clamp(38px,5.8vh,60px);padding:0 16px;border:1px solid #ffffff1c;border-left:3px solid #ffd54766;border-radius:8px;margin:0;gap:16px;background:linear-gradient(90deg,#0a1527cc,#0c192d85);backdrop-filter:blur(10px);font:clamp(17px,1.65vw,30px) BC;letter-spacing:.9px;color:#fdf8ee;transition:background .18s,transform .18s,border-color .18s,box-shadow .18s}
+#menu .navLine button small{font:700 11px 'Segoe UI';opacity:.76;letter-spacing:1.2px}
+#menu .navLine button:hover,#menu .navLine button:focus-visible,#menu .navLine button.sel{background:linear-gradient(98deg,#ffd853,#ffb733);border-color:#fff2a8;box-shadow:0 8px 24px #ffb83344;transform:translateX(8px);color:#0e1726}
+#menu .navLine button.sel:after{content:'›';font:30px BC;margin-left:auto;margin-right:8px}
+#menu footer{bottom:3.6%;font:14px BC;letter-spacing:1.4px}
+#menu footer span:first-child{background:#091323b8;backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;border:1px solid #ffffff1c}
+#menu footer span:last-child{font-size:21px;color:#ffe699}
+#menu .rightMark{position:absolute;right:4%;top:5%;text-align:right;font:17px BC;letter-spacing:2px;text-shadow:var(--shadow);background:#091322b0;backdrop-filter:blur(10px);padding:10px 16px;border-radius:12px;border:1px solid #ffffff1f}
+#menu .rightMark b{display:inline-block;width:8px;height:8px;background:#52f2c8;box-shadow:0 0 10px #52f2c8;border-radius:50%;margin-right:9px}
+#menu .rightMark small{display:block;font:11px Segoe UI;letter-spacing:1.6px;margin-top:4px;color:#c9d8e8}
+#menu .navLine [hidden]{display:none!important}
+#load{background:linear-gradient(0deg,#08101deb 0%,#08101d66 55%,#08101da8 100%),url(KEYART_IMG) center/cover no-repeat;font:36px BC;text-shadow:0 4px 18px #000}
+#load span{background:#08111fd9;backdrop-filter:blur(10px);padding:18px 34px;border-radius:14px;border:1px solid #ffffff22}
+#load span:after{content:'';display:block;margin-top:15px;height:4px;border-radius:4px;background:linear-gradient(90deg,#ffd547,#57f5dd);transform-origin:left;animation:loadbar 2.5s ease-out forwards}
+#splash{z-index:45;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#18253a 0%,#070c16 56%,#03050a 100%);cursor:pointer;opacity:0;transition:opacity .7s ease}
+#splash.in{opacity:1}
+#splash.out{opacity:0}
+.spWrap{display:flex;flex-direction:column;align-items:center;text-align:center;transform:scale(.94);transition:transform 2.4s cubic-bezier(.16,.84,.44,1)}
+#splash.in .spWrap{transform:scale(1.03)}
+.spMark{margin-bottom:18px;transform:scale(1.45);filter:drop-shadow(0 0 18px #ffcd3988)}
+.spTitle{font:italic 800 clamp(54px,9vw,120px)/.9 BC;letter-spacing:.12em;color:#fffaf0;text-shadow:0 10px 36px #000,0 0 28px #ffd54744;padding-left:.12em}
+.spLine{width:0;height:3px;margin:14px 0 12px;border-radius:4px;background:linear-gradient(90deg,transparent,#ffd547,#5ff0d2,transparent);transition:width 1.1s cubic-bezier(.2,.8,.2,1) .18s}
+#splash.in .spLine{width:min(320px,56vw)}
+.spSub{font:clamp(22px,3vw,42px) BC;letter-spacing:.52em;padding-left:.52em;color:#ffd547;text-shadow:0 4px 18px #000}
+.spNote{margin-top:28px;font:600 12px 'Segoe UI';letter-spacing:.45em;padding-left:.45em;color:#a8bed4;opacity:.78}
+#menu{animation:menuReveal .65s ease-out}
+@keyframes menuReveal{from{opacity:0}to{opacity:1}}
+@keyframes loadbar{from{transform:scaleX(.04)}to{transform:scaleX(.93)}}
+#modal{background:linear-gradient(90deg,#09101bec,#0e1828bf 32%,#10192566);justify-content:flex-start;padding-left:7%;backdrop-filter:blur(10px) saturate(.82)}
+#box{width:min(600px,88vw);background:transparent;border:0;box-shadow:none;padding:16px 12px}
+#box h2{font-style:italic;letter-spacing:-1px;font-size:clamp(40px,5.1vw,75px)}
+#box button{font-size:clamp(17px,1.47vw,27px);background:#0d1623aa;border-left:3px solid #ffffff30;margin-top:4px;padding:11px 18px;transition:all .16s}
+#box button:hover,#box button.sel,#box button:focus-visible{background:var(--y);color:var(--ink);transform:translateX(6px)}
+#box button.play:not(.sel):not(:hover){color:white;background:#0d1623aa}
+#box button.sel{border-color:#fff4a3}
+#box .row{padding:5px 0}
+#prefs{padding:6vh 7vw;background:linear-gradient(115deg,#0b1627f7,#101e31e3);backdrop-filter:blur(12px);overflow:auto}
+#prefs h2,#mapLayer h2{font-size:clamp(39px,5vw,84px);font-style:italic;letter-spacing:-1px}
+#prefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6vw}
+#prefGrid h3{font:20px BC;color:var(--y);letter-spacing:1.5px;padding:0 0 12px}
+#prefs .pref{height:clamp(42px,7.2vh,85px);font-size:clamp(14px,1.12vw,22px);border-top:1px solid #8391a240;display:flex;align-items:center;justify-content:space-between}
+#prefs button,#mapLayer button{padding:8px 16px;font-size:18px}
+#prefs .pref button{background:transparent;text-align:right;letter-spacing:.7px;color:#ffdd76;font-size:clamp(16px,1.36vw,25px)}
+#prefs .pref button:hover{color:white}
+#prefs input{width:40%;accent-color:var(--y)}
+#prefs .bottomRow{margin-top:3vh;display:flex;gap:14px}
+#mapLayer{background:#091320ed;grid-template-columns:1fr min(23vw,380px);padding:4vh 4vw;backdrop-filter:blur(9px);gap:2.6vw}
+#map{background:#11212f;border:1px solid #56717d54;box-shadow:0 0 60px #0d1421;height:84vh}
+#mapLayer aside{max-height:91vh;overflow:auto;scrollbar-width:thin}
+#mapLayer p,#mapLayer aside p{font-size:13px;line-height:1.45;margin:8px 0 14px}
+#mapLayer h2{margin:4px 0 12px}
+#poiList{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:12px 0}
+#poiList button{margin:0;background:#192c3b;font:clamp(12px,1.02vw,18px) BC;padding:8px;letter-spacing:.1px;border-left:3px solid var(--tone)}
+#poiList button.active,#poiList button:hover{background:var(--tone);color:#10151e}
+#travel{background:#3bd5c0;color:var(--ink)}
+#mapLayer #mapText{color:#eaece8}
+#townSight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1;display:grid;place-items:center;border:2px solid white;border-left-color:transparent;border-right-color:transparent;border-radius:100%;filter:drop-shadow(0 1px 1px #000)}
+#townSight:after{content:'';height:4px;width:4px;border-radius:100%;background:white}
+#townSight.hit:after{width:15px;height:15px;clip-path:polygon(0 14%,14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%);background:#f84d31}
+#townAmmo{position:absolute;right:4%;bottom:6%;font:24px BC}
+#townAmmo b{font:48px BC;color:var(--y)}
+#wanted{position:absolute;right:3%;top:22%;font:25px BC;letter-spacing:1.3px;background:linear-gradient(90deg,#121f34eb,#231526e5);backdrop-filter:blur(8px);border-left:4px solid #ff3f4c;border-radius:8px;padding:7px 14px;color:#ffe273;box-shadow:0 8px 24px #060d1899}
+#job{max-width:36%;border-radius:0 10px 10px 0;backdrop-filter:blur(10px);border:1px solid #ffffff16;border-left:4px solid var(--y)}
+#time{font-size:28px;background:#0a1322b8;backdrop-filter:blur(10px);padding:10px 16px;border-radius:12px;border:1px solid #ffffff1a;box-shadow:0 8px 24px #060d1877}
+#weatherText,#balance{font:15px BC;letter-spacing:1px}
+#weatherText{color:#d8edff;margin-bottom:2px}
+#balance{color:#79f4bf;margin-top:4px;font-size:19px}
+#hpWrap{height:6px;background:#1a2634cc;width:136px;margin:7px 0 0;border-radius:999px;overflow:hidden;border:1px solid #ffffff18}
+#hp{height:100%;background:linear-gradient(90deg,#39d89c,#7ef7cb);transition:width .27s}
+#vitalsRow{display:flex;gap:5px;width:136px;margin-top:4px}
+#vitalsRow i{flex:1;height:4px;background:#1a2634cc;border-radius:999px;overflow:hidden;display:block}
+#vitalsRow b{display:block;height:100%;transition:width .35s}
+#enBar{background:linear-gradient(90deg,#f5b93b,#ffe17d)}
+#fdBar{background:linear-gradient(90deg,#4bc6f2,#8ce8ff)}
+#timed{top:21%}
+#toast{top:19%;border-radius:10px;backdrop-filter:blur(10px);border:1px solid #ffffff1a;border-bottom:3px solid var(--y);box-shadow:0 10px 28px #060d18aa}
+#radar{width:clamp(138px,14.2vw,260px);box-shadow:0 0 0 2px #d8eef2a8,0 0 0 6px #091420db,0 10px 30px #060d1a88}
+#street{left:calc(3% + clamp(138px,14.2vw,260px) + 18px);bottom:5%;background:#0a1322b5;backdrop-filter:blur(10px);padding:9px 14px;border-radius:12px;border:1px solid #ffffff18;box-shadow:0 8px 24px #060d1866}
+#action{bottom:10.5%;background:#0a1424e8;backdrop-filter:blur(10px);border:1px solid #ffffff22;border-radius:999px;padding:8px 18px 8px 10px;box-shadow:0 8px 24px #050c1888}
+#speed{background:#091322cc;backdrop-filter:blur(10px);padding:10px 18px 12px;border-radius:14px;border:1px solid #ffffff1e;box-shadow:0 10px 28px #050c1888}
+@media(max-height:690px){#menu h1{margin-bottom:3vh}#menu .navLine button{height:5.6vh}#mapLayer aside button{font-size:14px;padding:5px}#box button{padding:7px 15px}#prefs{padding:4vh 6vw}#menu footer{bottom:2%}}
+@media(max-height:600px){
+ #street{display:block;left:calc(3% + clamp(138px,15vw,305px) / 2);transform:translateX(-50%);bottom:1%;font-size:0}
+ #street small{display:none}
+ #wanted{top:28%}
+ #hpWrap{height:6px;box-shadow:0 1px 4px #07101b}
+}
+</style>
+<section id="prefs" class="layer" hidden><div class="tag">HAVVA &nbsp; / &nbsp; POLATLI</div><h2>AYARLAR</h2><div id="prefGrid"></div><div class="bottomRow"><button id="prefsBack" class="play">GERİ DÖN &nbsp; [ ESC ]</button><button id="fullscreen">TAM EKRAN &nbsp; [ F11 ]</button></div></section>
+
+<style>
+#phone{display:flex;justify-content:flex-end;align-items:center;padding:3vh 5vw;background:linear-gradient(90deg,transparent 20%,#0712239c);animation:dial .25s ease-out}
+@keyframes dial{from{opacity:0;transform:translateY(10vh)}}
+#device{border:6px solid #0c0e14;background:#f8faf9;color:#112128;box-shadow:0 0 0 2px #77858b,0 25px 58px #07101db0;border-radius:40px;display:flex;flex-direction:column;overflow:hidden;width:clamp(291px,37vh,420px);height:min(88vh,812px);font:600 clamp(13px,1.6vh,17px) 'Segoe UI'}
+#device>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:13px 24px 8px;font-size:.9em}
+#device u{width:30%;height:19px;border-radius:22px;background:#070911}
+#display{flex:1;overflow:auto;padding:0 16px 8px;scrollbar-width:thin}
+#device button{font:inherit;color:inherit;background:none;letter-spacing:0;padding:0;display:flex;width:100%;align-items:center;gap:10px;margin:0;border-radius:12px}
+#device svg{width:21px;height:21px}
+#display header{display:flex;align-items:center;gap:9px;padding:9px 0 15px;font-size:1.37em;font-weight:800;letter-spacing:-.6px;position:sticky;top:0;background:#f8faf9;z-index:1}
+#display header button{width:auto}
+#display b{font-size:.68em;margin-left:auto;color:#11694d;background:#d8f4e7;padding:4px 10px;border-radius:20px}
+#display h4{font-size:.77em;letter-spacing:1.5px;margin:20px 0 11px;color:#60727e}
+#display h3{margin:0;font-size:1.4em}
+#display p{line-height:1.48;color:#4b6270;font-size:.92em;margin:6px 0 15px}
+#display .gps{overflow:hidden;border-radius:19px;background:#162a36;color:#fff}
+.gps canvas{width:100%;display:block}
+#display .gps div{display:flex;align-items:center;background:#11202b;gap:6px;padding:10px 9px;font-size:.9em}
+#display .gps svg{color:#52e8bb}
+#display .apps{display:flex;gap:4px}
+#display .apps button{flex-direction:column;font-size:.9em;gap:7px;padding:7px 0}
+#display i{width:37px;height:37px;flex-shrink:0;display:grid;place-items:center;color:#166554;background:#ddefe9;border-radius:12px}
+#display .apps i{width:clamp(53px,7.7vh,79px);height:clamp(53px,7.7vh,79px);color:white;background:#0c1015;border-radius:25%;font:600 19px 'Segoe UI';letter-spacing:-1px}
+#display .apps button:nth-child(2) i{background:#fecc3e;color:#352313}
+#display .apps button:last-child i{background:#08715f}
+#display .apps svg{width:52%;height:52%}
+#display>button{padding:11px 6px;border-bottom:1px solid #dfe5e6}
+#display button:hover{background:#e5edee}
+#display strong{margin-left:auto;font-size:.87em;white-space:nowrap}
+#display small{display:block;color:#667984;font-size:.83em}
+#display article{background:#e1eee9;margin:10px 0;border-radius:12px;padding:12px}
+#display article button{color:#9d3e2d;margin-top:5px;font-size:.9em}
+#display .book{background:#101d23;color:white;justify-content:center;padding:14px;font-weight:700}
+#display .book:hover{background:#275944}
+#device #homeBar{margin:10px auto 12px;width:34%;height:5px;background:#121e25}
+#cellWarning{margin:0 18px;color:#9d3830;font-size:.95em}
+#pickup{position:absolute;transform:translate(-50%,-100%);background:#73f6d7;color:#0c2023;padding:4px 9px;box-shadow:0 3px 14px #0d1d28aa;font:17px BC;text-shadow:none}
+#pickup:after{content:"";position:absolute;left:calc(50% - 7px);top:99%;border:7px solid transparent;border-top-color:#73f6d7}
+#dispatch{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);border-left:4px solid #70ebc8;background:#0b1925ec;padding:9px 16px;font:17px BC;letter-spacing:.6px;white-space:nowrap}
+@media(max-height:650px){#dispatch{font-size:14px;bottom:3%;padding:5px 10px}#device{height:94vh}}
+</style>
+<section class="layer" id="phone" hidden><div id="device"><div><span id="cellTime"></span><u></u><span>5G ▰</span></div><div id="display"></div><div id="cellWarning"></div><button id="homeBar" aria-label="Telefonu kapat"></button></div></section>
+<style>
+#life{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);font:14px BC;letter-spacing:.6px;background:#0a1424cf;backdrop-filter:blur(10px);padding:6px 15px;border-radius:999px;border:1px solid #ffffff1c;border-bottom:2px solid #5ff0d2;white-space:nowrap;box-shadow:0 6px 20px #060d1877}
+.shelf{height:65px;background:radial-gradient(ellipse at top,#ffdb7d85,transparent),repeating-linear-gradient(90deg,#6b3e25 0 10px,#a43f3b 11px 27px,#416378 28px 46px,#edcf97 47px 58px);border:6px solid #714e3c}
+#display .daily{background:#152830;color:white;padding:12px;justify-content:center;margin-top:14px}
+#display .daily:hover{background:#326152}
+#switchBanner{position:fixed;right:4%;bottom:7%;z-index:18;pointer-events:none;background:linear-gradient(110deg,#091220ee,#132338dd);backdrop-filter:blur(12px);border:1px solid #ffffff20;border-left:5px solid var(--y);border-radius:10px;padding:12px 22px;box-shadow:0 12px 34px #060d18aa;animation:show .24s ease-out}
+#switchBanner .swTag{font:13px BC;letter-spacing:2.4px;color:#73f2d7}
+#switchBanner .swName{font:italic 44px/.95 BC;color:var(--y);letter-spacing:.6px;margin:2px 0}
+#switchBanner .swSub{font:600 13px 'Segoe UI';color:#e7eef4;opacity:.92}
+/* GTA 6 Dual-Protagonist Switcher & Meet Up HUD */
+#duoHint{position:fixed;right:3%;bottom:4.6%;z-index:10;pointer-events:none;display:flex;align-items:center;gap:8px;background:#0a1322bf;backdrop-filter:blur(10px);padding:6px 12px 6px 8px;border-radius:12px;border:1px solid #ffffff20;box-shadow:0 8px 24px #060d1877;font:13px BC;letter-spacing:.7px;color:#f3f7fb}
+#duoHint img{width:30px;height:30px;border-radius:7px;object-fit:cover;border:2px solid #ffffffcc}
+#duoHint img+img{margin-left:-10px;border-color:#5ff0d2}
+#duoHint kbd{padding:2px 6px;min-width:22px;font-size:11px;border-bottom-width:2px;background:#fff;color:#111927;border-color:#cbd4df}
+#duoBeacon{position:absolute;transform:translate(-50%,-100%);background:linear-gradient(90deg,#5ff0d2,#72c6ff);color:#0b1924;padding:5px 11px;border-radius:999px;box-shadow:0 4px 16px #071622aa;font:16px BC;letter-spacing:.5px;text-shadow:none;pointer-events:none}
+#duoWheel{position:fixed;right:3.4%;bottom:4.2%;z-index:24;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto;animation:duoPop .16s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes duoPop{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+.duoActions{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-right:4px}
+.duoAct{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px 6px;cursor:pointer;color:#fff;font:25px BC;letter-spacing:1.1px;text-shadow:0 2px 10px #000c;transition:transform .14s}
+.duoAct:hover{transform:translateX(-4px);background:none;color:#7df7df}
+.duoAct .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#102133d4;border:2px solid #59f0d8;box-shadow:0 0 14px #59f0d855}
+.duoAct.checkin .ico{background:#3dc8ff;border-color:#b2ecff;color:#fff;box-shadow:0 0 16px #3dc8ff66}
+.duoAct svg{width:21px;height:21px}
+.duoAct .keyCap{width:34px;height:34px;border-radius:50%;background:#f7f9fc;color:#111926;display:grid;place-items:center;font:800 15px 'Segoe UI';box-shadow:0 3px 10px #0008;border:2px solid #121c2c}
+.duoCardsRow{display:flex;align-items:center;gap:10px}
+.duoKeyLeft{background:#f7f9fc;color:#111926;font:800 16px 'Segoe UI';padding:7px 12px;border-radius:9px 9px 14px 9px;box-shadow:0 4px 12px #0008;border:2px solid #121c2c;letter-spacing:.5px}
+.duoCards{position:relative;display:flex;gap:4px;padding:3px;background:#0a111ccc;border-radius:10px;backdrop-filter:blur(10px);box-shadow:0 14px 36px #000a}
+.duoCard{position:relative;width:clamp(108px,11.5vw,146px);aspect-ratio:1;border:3px solid #2b3447;border-radius:7px;overflow:visible;cursor:pointer;padding:0;background:#182130;transition:transform .16s,border-color .16s,box-shadow .16s}
+.duoCard img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px;filter:brightness(.82) saturate(.92);transition:filter .16s}
+.duoCard.sel{border-color:#ffffff;box-shadow:0 0 0 2px #ffffff44,0 8px 24px #000a;transform:scale(1.03);z-index:2}
+.duoCard.sel img{filter:brightness(1.04) saturate(1.08)}
+.duoCard .cName{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(0deg,#08101ce8,transparent);font:17px BC;letter-spacing:1.2px;color:#fff;text-align:left;border-radius:0 0 4px 4px;pointer-events:none}
+.duoCard .cRole{position:absolute;top:6px;left:6px;font:700 10px 'Segoe UI';letter-spacing:.7px;padding:2px 6px;border-radius:999px;background:#0a1424c8;color:#7df7df;pointer-events:none}
+.duoCard .cBadge{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff8db;color:#161d2b;border:2.5px solid #161d2b;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 4px 10px #0009;z-index:4}
+#duoHeart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 10px #ff5ba6aa)}
+#duoSubHint{font:12px 'Segoe UI';color:#d7e5f2;background:#08111ec8;padding:4px 10px;border-radius:999px;margin-top:6px;border:1px solid #ffffff1a}
+</style>
+<div id="switchBanner" hidden><div class="swTag">KARAKTER GEÇİŞİ</div><div class="swName" id="swName"></div><div class="swSub" id="swSub"></div></div>
+<div id="duoBeacon" hidden></div>
+<div id="duoHint" hidden><img src="HAVVA_IMG" alt="Havva"><img src="IKBAL_IMG" alt="İkbal"><span><kbd>C</kbd> Basılı tut • Geçiş / Buluş</span></div>
+<section id="duoWheel" hidden>
+ <div class="duoActions">
+  <button class="duoAct meetup" id="duoMeetBtn" type="button"><span id="duoMeetText">BULUŞ</span><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#6ef7e0" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="16.5" cy="9" r="2.8"/><path d="M16.5 14.5c2.6 0 4.8 1.8 5 4.5"/></svg></span><span class="keyCap">E</span></button>
+  <button class="duoAct checkin" id="duoCheckBtn" type="button"><span>DURUM SOR</span><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.3 4.8 3.4 6.3L4 21.5l4.2-1.4c1.2.3 2.5.5 3.8.5 5.5 0 10-3.8 10-8.6C22 6.8 17.5 3 12 3zm-4 9.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg></span><span class="keyCap">Q</span></button>
+ </div>
+ <div class="duoCardsRow">
+  <div class="duoKeyLeft">C</div>
+  <div class="duoCards">
+   <button class="duoCard" id="duoCard0" type="button"><img src="HAVVA_IMG" alt="Havva"><span class="cRole" id="duoRole0">+10 ₺ GELİR</span><span class="cName">HAVVA</span><span class="cBadge" id="duoBadge0">★</span></button>
+   <button class="duoCard" id="duoCard1" type="button"><img src="IKBAL_IMG" alt="İkbal"><span class="cRole" id="duoRole1">+%35 SÜRE</span><span class="cName">İKBAL</span><span class="cBadge" id="duoBadge1">⚡</span></button>
+   <svg id="duoHeart" viewBox="0 0 40 40"><defs><linearGradient id="bondGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ffd55c"/><stop id="bondStop" offset="40%" stop-color="#ff5ea8"/><stop offset="100%" stop-color="#2a2f44"/></linearGradient></defs><path d="M20 35S5 25.5 5 14.2C5 9.2 8.8 5.5 13.5 5.5c2.8 0 5.3 1.4 6.5 3.6 1.2-2.2 3.7-3.6 6.5-3.6 4.7 0 8.5 3.7 8.5 8.7C35 25.5 20 35 20 35z" fill="url(#bondGrad)" stroke="#131926" stroke-width="2.5"/></svg>
+  </div>
+ </div>
+ <div id="duoSubHint">A / D veya tıkla • C’yi bırak: Geçiş • Bağ: <b id="duoBondPct">30%</b></div>
+</section><style>
+.mobile{overscroll-behavior:none;-webkit-touch-callout:none}
+#pad{--unit:clamp(41px,11.7vh,69px);position:fixed;inset:0;z-index:12;pointer-events:none}
+#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+#drag{inset:0;z-index:-1}
+#joystick{width:calc(2.68 * var(--unit));aspect-ratio:1;left:calc(5% + env(safe-area-inset-left));bottom:8%;border-radius:100%;background:#0c1d3069;box-shadow:0 0 0 2px #fff6;display:grid;place-items:center}
+#joystick i{background:#f5f7fff0;width:40%;aspect-ratio:1;border-radius:100%;box-shadow:0 3px 9px #10223469}
+#pad button{height:var(--unit);width:var(--unit);border-radius:50%;display:grid;place-items:center;color:white;border:1px solid #ffffff80;background:#0c192dc2;font:calc(.32 * var(--unit)) BC;padding:0;letter-spacing:0}
+#pad button.accent,#pad button:active{background:#ffcf42;color:#101a28}
+.mobile #shortcuts,.mobile #street,.mobile #menu footer,.mobile #time .small,.mobile #discBottom{display:none}
+.mobile #radar{width:min(22vh,13vw);left:3%;top:5%;bottom:auto}
+.mobile #time{right:2%;top:16%;font-size:12px}
+.mobile #clock{font-size:21px}
+.mobile #job{left:17%;max-width:38%;padding:3px 8px;top:4%}
+.mobile #objective,.mobile #episode,.mobile #life,.mobile #dispatch,.mobile #weatherText{font-size:13px}
+.mobile #life{top:auto;bottom:2%}
+.mobile #action{bottom:11%;font-size:11px;padding:4px;max-width:41%;white-space:normal}
+.mobile #wanted{font-size:16px;top:33%}
+.mobile #toast{font-size:16px;top:23%;max-width:60%}
+.mobile #speed,.mobile #townAmmo{right:35%;bottom:18%;font-size:22px}
+.mobile #mapLayer{padding:2%;grid-template-columns:1fr 31vw}
+.mobile #mapLayer aside{height:94vh}
+.mobile #mapLayer aside h2{font-size:29px}
+.mobile #menu{padding-left:6%}
+.mobile #menu h1{font-size:17vh;margin:1.5vh 0 3vh}
+.mobile #menu .navLine button{height:8vh;margin:0;font-size:16px}
+.mobile #menu .stamp,.mobile #menu .rightMark{top:3%;font-size:12px}
+.mobile #menu .tag{visibility:hidden}
+.mobile #box,.mobile #prefs{overflow:auto;max-height:100dvh}
+.mobile #box h2,.mobile #prefs h2{font-size:31px}
+.mobile #box button{min-height:38px;font-size:17px}
+.mobile #prefs{display:block;padding:4vh 6vw}
+.mobile #device{height:94dvh}
+.mobile #discTop{font-size:14px}
+.mobile #wheel{touch-action:none}
+.mobile #duoWheel{transform:scale(.76);transform-origin:bottom right;right:14%;bottom:2%}
+.mobile #duoHint{display:none}
+@media(orientation:portrait){.mobile:after{content:'Oynamak için telefonu yatay çevir';position:fixed;inset:0;background:#111c29;color:#ffda59;font:6vw BC;display:grid;place-items:center;z-index:100}}
+</style>

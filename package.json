@@ -1,0 +1,20 @@
+{
+  "name": "havva-simulator",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "ios:prepare": "node build.cjs && node -e \"require('fs').copyFileSync('HavvaSimulator.html','ios/HavvaSimulator/HavvaSimulator.html')\"",
+    "test": "node build.cjs --test && node qa/test.cjs && node qa/park.cjs && node qa/stories.cjs && node qa/city.cjs && node qa/transport.cjs && node qa/light.cjs && node qa/life.cjs && node qa/jobs.cjs && node qa/touch.cjs && node qa/extra.cjs && node qa/features.cjs && node qa/duo.cjs",
+    "windows": "node build.cjs && powershell -NoProfile -File desktop/build.ps1",
+    "optimize": "node optimize.cjs",
+    "test:release": "node build.cjs && node qa/release.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

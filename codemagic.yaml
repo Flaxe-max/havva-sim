@@ -1,0 +1,70 @@
+workflows:
+  ios-ipa-fast:
+    name: Havva Simulator iOS IPA (Fast Sideload)
+    max_build_duration: 15
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Build single-file web bundle and sync to iOS
+        script: |
+          set -e
+          npm install --no-audit --no-fund --ignore-scripts
+          npm run ios:prepare
+      - name: Compile native Swift iOS app (unsigned, zero CocoaPods)
+        script: |
+          set -e
+          xcodebuild \
+            -project ios/HavvaSimulator.xcodeproj \
+            -scheme HavvaSimulator \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package HavvaSimulator.ipa
+        script: |
+          set -e
+          mkdir -p build/ipa build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/HavvaSimulator.app build/Payload/
+          cd build && zip -qr -9 ipa/HavvaSimulator.ipa Payload
+          ls -lh ipa/HavvaSimulator.ipa
+    artifacts:
+      - build/ipa/HavvaSimulator.ipa
+
+  ios-ipa-signed:
+    name: Havva Simulator iOS IPA (App Store / Ad-Hoc Signed)
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.fewarestudios.havvasimulator
+      node: 20
+      xcode: latest
+    scripts:
+      - name: Build web bundle and sync to iOS
+        script: |
+          set -e
+          npm install --no-audit --no-fund --ignore-scripts
+          npm run ios:prepare
+      - name: Apply provisioning profiles
+        script: |
+          xcode-project use-profiles --project ios/HavvaSimulator.xcodeproj
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project ios/HavvaSimulator.xcodeproj \
+            --scheme HavvaSimulator \
+            --archive-flags="-destination 'generic/platform=iOS'"
+    artifacts:
+      - build/ios/ipa/*.ipa

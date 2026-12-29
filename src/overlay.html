@@ -1,0 +1,58 @@
+<style>
+#wheel{display:grid;place-items:center;background:radial-gradient(circle,#09111b66,#0b1422a6);backdrop-filter:blur(5px) saturate(.58);animation:show .14s ease-out}
+#disc{width:min(76vh,78vw);aspect-ratio:1;display:grid;place-items:center;position:relative;filter:drop-shadow(0 5px 15px #0005)}
+#arms{position:absolute;width:100%;height:100%;fill:#f6f2e7;font:19px BC;letter-spacing:1px}
+#arms .sector{fill:#131e2be0;stroke:#e1d9c043;stroke-width:1.6}
+#arms .chosen{fill:#151f2b}
+#arms .chosen .sector{fill:var(--y);stroke:#fff2ac}
+#gearInfo{height:44%;width:44%;background:#09111adc;border-radius:50%;display:grid;align-content:center;text-align:center;gap:5px;border:1px solid #f6e4c645;font-size:min(2.1vh,2vw);pointer-events:none}
+#gearPreview{width:80%;margin:0 auto;filter:drop-shadow(0 1px 1px #ccc8);animation:show .16s ease-out}
+#gearInfo{grid-template-columns:100%;background:radial-gradient(circle at 47% 33%,#505865,#101b28 69%)}
+#gear{font: min(3.65vh,3.65vw) BC;color:#ffcb3a}
+#toast{text-align:center;width:max-content;max-width:70vw;font-size:clamp(17px,1.7vw,28px)}
+#discTop,#discBottom{position:absolute;letter-spacing:2px;font: 18px BC;text-shadow:var(--shadow);text-align:center}
+#discTop{top:5%;color:var(--y)}#discBottom{bottom:5%}
+#range{pointer-events:none;text-shadow:var(--shadow);font:22px BC}
+#rangetitle{position:absolute;top:6%;left:4%;border-left:4px solid var(--y);padding:0 16px}
+#rangeStat{font:26px BC;letter-spacing:.4px}
+#sight{position:absolute;top:50%;left:50%;filter:drop-shadow(0 1px 2px #121215);--spread:26px}
+#ret{position:absolute;transform:translate(-50%,-50%);width:calc(2 * var(--spread));height:calc(2 * var(--spread));border:2px solid #fffffff5;border-left-color:transparent;border-right-color:transparent;border-radius:100%}
+#sight:before{content:'';position:absolute;background:white;border-radius:100%;width:4px;height:4px;top:-2px;left:-2px}
+#strike{width:36px;position:absolute;left:-18px;top:-18px;opacity:0}
+#points{position:absolute;top:-48px;left:30px;color:#ffda80;white-space:nowrap;font-size:18px;opacity:0}
+#rangePrompt{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);color:#ffdc72;font-size:27px}
+#rangeBottom{position:absolute;left:4%;bottom:6%;font:600 14px Segoe UI;line-height:2.5}
+#ammo{position:absolute;right:4%;bottom:6%;text-align:right;letter-spacing:.7px}
+#ammo b{font:56px BC;color:var(--y)}
+#shortcuts{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:13px BC;letter-spacing:.9px;white-space:nowrap;opacity:.92;background:#0a1322b8;backdrop-filter:blur(8px);padding:5px 14px;border-radius:999px;border:1px solid #ffffff1c}
+#shortcuts kbd{margin:0 4px 0 9px;padding:1px 6px;min-width:22px;font-size:11px;border-bottom-width:2px}
+#shortcuts kbd:first-child{margin-left:0}
+#menu #chaptersBtn{margin-top:6px;height:clamp(34px,5.2vh,55px);font-size:clamp(16px,1.45vw,26px)}
+#cinema{pointer-events:none;box-shadow:inset 0 10vh #080b10,inset 0 -10vh #080b10;text-shadow:0 2px 5px #0a0c12}
+#cinema .cap{position:absolute;bottom:18%;left:7%;width:82%}
+#cinema h2{margin-bottom:8px;font-size:clamp(34px,5.6vw,88px);font-style:italic}
+#caption{position:absolute;bottom:4%;left:5%;width:90%;text-align:center;font-size:clamp(13px,1.42vw,24px)}
+#skip{position:absolute;right:4%;top:3%;font-size:14px}
+#timed{position:absolute;top:15%;right:3%;font:36px BC;color:var(--y)}
+@media(max-width:950px){#shortcuts{display:none}}
+</style>
+<section class="layer" id="wheel" hidden>
+<div id="discTop">PLATO 06 &nbsp; / &nbsp; HEDEF PARKURU</div>
+<div id="disc"><svg viewBox="0 0 500 500" id="arms"></svg><div id="gearInfo"><img alt="" id="gearPreview" hidden><span id="gear"></span><span id="gearType"></span></div></div>
+<div id="discBottom">FARE İLE SEÇ &nbsp; • &nbsp; TAB’I BIRAK &nbsp; / &nbsp; ESC İPTAL</div>
+</section>
+<section class="layer" id="range" hidden>
+<div id="rangetitle"><div class="small gold">PLATO 06 &nbsp; / &nbsp; HEDEF PARKURU</div><div id="rangeStat"></div></div>
+<div id="sight"><div id="ret"></div><svg id="strike" viewBox="0 0 40 40"><path d="M4 4L14 14 M26 26L36 36 M4 36L14 26 M26 14L36 4" stroke="#ffdf76" stroke-width="3"/></svg><div id="points"></div></div>
+<div id="rangeBottom"><kbd>Tab</kbd> Silah çarkı &nbsp; <kbd>R</kbd> Doldur &nbsp; <kbd>Esc</kbd> Şehre dön<br>Sağ tıkla nişan al &nbsp; • &nbsp; Sol tıkla ateş et</div><div id="rangePrompt"></div><div id="ammo"></div>
+</section>
+<section class="layer" id="cinema" hidden><div id="skip">Boşluk &nbsp; / &nbsp; Geç</div><div class="cap"><div class="tag" id="filmTag"></div><h2 id="filmTitle"></h2></div><div id="caption"></div></section>
+<style>
+#focusGame{pointer-events:none;display:grid;align-items:end;justify-items:center;padding-bottom:7%;background:radial-gradient(ellipse at center,transparent 40%,#101625ab);text-shadow:var(--shadow)}
+#focusCaption{font:27px BC;margin-bottom:12px;text-align:center}
+#focusTrack{background:#192332d4;border:2px solid #ffffffaa;width:min(480px,72vw);height:21px;position:relative}
+#focusTrack:before{content:'';position:absolute;background:#ffcc3399;left:63.4%;width:10%;height:100%}
+#slider{background:white;width:5px;top:-6px;bottom:-6px;position:absolute}
+.aligned #focusCaption{color:var(--y)}
+</style>
+<section class="layer" id="focusGame" hidden><div><div id="focusCaption"></div><div id="focusTrack"><div id="slider"></div></div></div></section>

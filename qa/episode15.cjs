@@ -1,0 +1,18 @@
+const fs=require('fs')
+function edit(f,fn){let path='src/'+f,s=fs.readFileSync(path,'utf8');fs.writeFileSync(path,fn(s))}
+edit('life.js',s=>"import {episode} from './set'\n"+s.replace("function eat(){","const reel=episode({life,wallet,read,menu,finish,resume,toast,sound,dist,save})\n function eat(){")
+.replace("function start(i){","function start(i){\n  if(reel.running())return finish('Önce çekimi tamamla.')")
+.replace("function nearby(){","function nearby(){\n  const setAction=reel.near();if(setAction)return setAction")
+.replace("function board(){","function board(){\n  if(reel.running())return reel.open()")
+.replace("menu('İş panosu','Serbest", "rows.push(['Son Çekim   /   Film seti',reel.open]);menu('İş panosu','Serbest")
+.replace("const msg=active!==null?", "const msg=reel.running()?reel.status():active!==null?")
+.replace("function tick(dt){", "function tick(dt){\n  reel.tick(dt)")
+.replace("get active(){return active!==null}", "get active(){return active!==null||reel.running()}")
+.replace("if(read().inMall||!read().free","if(reel.running()||read().inMall||!read().free")
+.replace("const status='Tokluk", "const status='Tokluk"))
+edit('set.js',s=>s.replace("import {street} from './streets'","").replace("actor.fear=performance.now()/1000+12","actor.fear=(actor.last||0)+12"))
+edit("main.js",s=>s.replace("if(mode==='wheel'&&!mobile)select()", "if(mode==='wheel'&&!mobile)select()").replace("if(street.id>=0)face=heading+PI", "if(street.id>=0)face=heading+PI"))
+edit("touch.js",s=>s.replace("btn('Map'", "btn('Harita'"))
+edit("interface.html",s=>s.replace("min(22vh,13vw)","min(22vh,13vw)"))
+edit("../package.json",s=>s.replace("node qa/touch.cjs","node qa/touch.cjs && node qa/extra.cjs"))
+

@@ -1,0 +1,14 @@
+node_modules/
+build/
+Windows/
+*.zip
+HavvaSimulator.html
+ios/HavvaSimulator/HavvaSimulator.html
+Meshy_AI_*.glb
+qa/*.jpg
+qa/*.log
+qa/test.html
+qa/v1*.html
+qa/v1*.zip
+qa/host.txt
+.DS_Store

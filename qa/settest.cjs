@@ -1,0 +1,18 @@
+const pw=require('playwright-core'),assert=require('assert/strict')
+;(async()=>{const b=await pw.chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:960,height:540},offline:true})
+let errors=[];p.on('pageerror',e=>errors.push(e.message))
+await p.goto(require('url').pathToFileURL(require('path').resolve('qa/test.html')).href)
+await p.waitForFunction(()=>window.test);await p.click('#freeBtn')
+const press=k=>p.keyboard.press(k),warp=async (x,z)=>{await p.evaluate(([x,z])=>test.teleport(x,z),[x,z]);await press('e')}
+const choose=n=>p.evaluate(n=>[...document.querySelectorAll('#box button')].find(b=>b.innerText.includes(n)).click(),n)
+await press('l');await choose('İş panosu');await choose('Son Çekim');await choose('Sete git')
+await warp(79,182.7);await choose('Gar')
+await warp(38,155);await choose('Sessiz')
+await press('e');await choose(['Ay','Kuş','Yıldız'][await p.evaluate(()=>test.wallet.life.reel.puzzle)])
+await warp(-54,97);await choose('Sakinleştir')
+await warp(79,182.7)
+assert.equal(await p.evaluate(()=>test.wallet.life.reel.level),1)
+assert.deepEqual(errors,[]);console.log('PASS film')
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})
