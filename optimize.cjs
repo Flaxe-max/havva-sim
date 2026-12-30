@@ -51,7 +51,8 @@ async function main(){
  const resizer=await makeResizer()
  try{
   if(!fs.existsSync('assets/havva.glb')||process.argv.includes('--all'))await pack('Meshy_AI_female_character_rigged_20261229_animate.glb','assets/havva.glb',resizer)
-  await pack('Meshy_AI_Meshy_Merged_Animations.glb','assets/ikbal.glb',resizer)
+  if(!fs.existsSync('assets/ikbal.glb')||process.argv.includes('--all'))await pack('İkbal sanırım.glb','assets/ikbal.glb',resizer)
+  await pack('Halis Mert.glb','assets/mert.glb',resizer)
  }finally{await resizer.close()}
 }
 main()

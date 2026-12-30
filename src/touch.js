@@ -1,43 +1,149 @@
 export const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+// Direct analog + hold state read directly every frame so movement NEVER desyncs or sticks on iOS/Android
+export const touchState={
+ x:0,y:0,active:false,
+ gas:false,rev:false,brake:false,
+ reset(){this.x=0;this.y=0;this.active=false;this.gas=false;this.rev=false;this.brake=false}
+}
+
 export function touch(read,look,press,choose){
  if(!mobile)return ()=>{}
  document.body.classList.add('mobile')
+ // Suppress iOS/Android native long-press text selection, copy/paste callouts, and pinch zoom
+ for(const ev of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange']){
+  window.addEventListener(ev,e=>{if(e.target?.tagName!=='INPUT')e.preventDefault()},{passive:false,capture:true})
+ }
  const board=document.createElement('div')
  board.id='pad';document.body.append(board)
  const emit=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,cancelable:true}))
- const held=new Set()
- function change(k,state){
-  if(held.has(k)===state)return
-  state?held.add(k):held.delete(k);emit(k,state)
- }
  const stick=document.createElement('div');stick.id='joystick';stick.innerHTML='<i></i>';board.append(stick)
  const zone=document.createElement('div');zone.id='drag';board.append(zone)
- function pad(el,begin,move,end){
-  let id=-1
-  el.onpointerdown=e=>{
-   if(id!==-1)return
-   e.preventDefault();id=e.pointerId;el.setPointerCapture(id);begin(e)
+
+ let stickTouch=null,dragTouch=null,lastX=0,lastY=0
+ const heldBtns=new Map() // touchId -> releaseFn
+
+ function updateStick(cx,cy){
+  const b=stick.getBoundingClientRect()
+  if(!b.width)return
+  const rawX=(cx-b.x)/b.width*2-1,rawY=(cy-b.y)/b.height*2-1
+  const mag=Math.hypot(rawX,rawY),clamped=Math.min(1,mag),m=Math.max(1,mag)
+  const nx=rawX/m,ny=rawY/m
+  stick.firstChild.style.transform='translate('+(nx*clamped*66)+'%,'+(ny*clamped*66)+'%)'
+  const dead=.14
+  if(clamped<dead){touchState.x=0;touchState.y=0;touchState.active=false}
+  else{
+   const s=(clamped-dead)/(1-dead)
+   touchState.x=nx*s;touchState.y=ny*s;touchState.active=true
   }
-  el.onpointermove=e=>{if(id===e.pointerId)move?.(e)}
-  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(id===e.pointerId){id=-1;end?.()}}
  }
+ function resetStick(){
+  stickTouch=null
+  stick.firstChild.style.transform=''
+  touchState.x=0;touchState.y=0;touchState.active=false
+ }
+
+ // Native touch events for joystick (100% immune to iOS pointercancel/capture bugs)
+ stick.addEventListener('touchstart',e=>{
+  e.preventDefault()
+  if(stickTouch!==null)return
+  const t=e.changedTouches[0];if(!t)return
+  stickTouch=t.identifier;updateStick(t.clientX,t.clientY)
+ },{passive:false})
+ stick.addEventListener('touchmove',e=>{
+  e.preventDefault()
+  for(const t of e.changedTouches)if(t.identifier===stickTouch){updateStick(t.clientX,t.clientY);break}
+ },{passive:false})
+ stick.addEventListener('touchend',e=>{
+  e.preventDefault()
+  for(const t of e.changedTouches)if(t.identifier===stickTouch){resetStick();break}
+ },{passive:false})
+ stick.addEventListener('touchcancel',()=>resetStick(),{passive:false})
+
+ // Native touch events for camera look drag zone
+ zone.addEventListener('touchstart',e=>{
+  e.preventDefault()
+  if(dragTouch!==null)return
+  const t=e.changedTouches[0];if(!t)return
+  dragTouch=t.identifier;lastX=t.clientX;lastY=t.clientY
+ },{passive:false})
+ zone.addEventListener('touchmove',e=>{
+  e.preventDefault()
+  for(const t of e.changedTouches)if(t.identifier===dragTouch){
+   look(t.clientX-lastX,t.clientY-lastY);lastX=t.clientX;lastY=t.clientY;break
+  }
+ },{passive:false})
+ zone.addEventListener('touchend',e=>{
+  for(const t of e.changedTouches)if(t.identifier===dragTouch){dragTouch=null;break}
+ },{passive:false})
+ zone.addEventListener('touchcancel',()=>{dragTouch=null},{passive:false})
+
+ // Global multi-touch watchdog: guarantees no stuck joystick, drag, or button EVER if iOS drops an event
+ function sweepTouches(e){
+  const live=new Set()
+  for(const t of e.touches)live.add(t.identifier)
+  if(stickTouch!==null&&!live.has(stickTouch))resetStick()
+  if(dragTouch!==null&&!live.has(dragTouch))dragTouch=null
+  for(const [id,rel] of [...heldBtns.entries()]){
+   if(!live.has(id)){heldBtns.delete(id);rel()}
+  }
+ }
+ window.addEventListener('touchend',sweepTouches,{passive:true,capture:true})
+ window.addEventListener('touchcancel',sweepTouches,{passive:true,capture:true})
+
  const controls=[]
  function btn(label,k,x,y,states,cls=''){
   let el=document.createElement('button')
-  el.textContent=label;el.className=cls;el.dataset.key=k
+  el.textContent=label;el.className=cls;el.dataset.key=k;el.type='button'
   el.style.right='calc(var(--unit)*'+x+' + env(safe-area-inset-right))'
   if(y>=0)el.style.bottom='calc(var(--unit)*'+y+' + env(safe-area-inset-bottom))'
   else el.style.top='calc(var(--unit)*'+(-y)+')'
   board.append(el);controls.push([el,states])
-  pad(el,()=>{
+
+  const down=()=>{
+   el.classList.add('pressed')
    if(k==='aim'||k==='shot')press(k,true)
+   else if(k==='KeyW')touchState.gas=true
+   else if(k==='KeyS')touchState.rev=true
+   else if(k==='Space'&&state==='ride')touchState.brake=true
    else if(k==='Tab')emit(k,true)
-   else if(['KeyA','KeyD','KeyW','KeyS','Space'].includes(k))change(k,true);else{emit(k,true);emit(k,false)}
-  },null,()=>{
+   else if(k==='KeyA'||k==='KeyD')emit(k,true)
+   else{emit(k,true);emit(k,false)}
+  }
+  const up=()=>{
+   el.classList.remove('pressed')
    if(k==='aim'||k==='shot')press(k,false)
-   else if(k!=='Tab')change(k,false)
+   else if(k==='KeyW')touchState.gas=false
+   else if(k==='KeyS')touchState.rev=false
+   else if(k==='Space')touchState.brake=false
+   else if(k==='KeyA'||k==='KeyD')emit(k,false)
+  }
+
+  let activeId=null
+  el.addEventListener('touchstart',e=>{
+   e.preventDefault();e.stopPropagation()
+   const t=e.changedTouches[0];if(!t)return
+   if(activeId!==null)return
+   activeId=t.identifier;down()
+   heldBtns.set(t.identifier,()=>{activeId=null;up()})
+  },{passive:false})
+  el.addEventListener('touchend',e=>{
+   e.preventDefault();e.stopPropagation()
+   for(const t of e.changedTouches)if(t.identifier===activeId){
+    heldBtns.delete(activeId);activeId=null;up();break
+   }
+  },{passive:false})
+  el.addEventListener('touchcancel',()=>{
+   if(activeId!==null){heldBtns.delete(activeId);activeId=null;up()}
+  },{passive:false})
+  // Non-touch fallback (desktop pointer / Playwright fallback)
+  el.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch')return
+   e.preventDefault();down()
   })
+  el.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')up()})
+  el.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')up()})
  }
+
  const world=['walk','armed','ride'],combat=['armed','range']
  btn('Ⅱ','Escape',.25,-.16,[...world,'wheel','range','focusGame','cinema','modal','mapLayer','prefs','phone'])
  btn('Tel','KeyT',1.37,-.16,world)
@@ -64,22 +170,17 @@ export function touch(read,look,press,choose){
  btn('Korna','KeyG',3.92,.27,['ride'])
  btn('Kurtar','KeyR',3.92,1.51,['ride'])
  btn('Bagaj','KeyB',3.86,.27,['walk'])
- let lastX,lastY,state=''
- pad(zone,e=>{lastX=e.clientX;lastY=e.clientY},e=>{look(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY})
- const axis=e=>{
-  const b=stick.getBoundingClientRect(),x=(e.clientX-b.x)/b.width*2-1,y=(e.clientY-b.y)/b.height*2-1
-  const m=Math.max(1,Math.hypot(x,y))
-  stick.firstChild.style.transform='translate('+x/m*70+'%,'+y/m*70+'%)'
-  change('KeyA',x<-.26);change('KeyD',x>.26)
-  if(state!=='ride'){change('KeyW',y<-.26);change('KeyS',y>.26);change('ShiftLeft',m>1||Math.hypot(x,y)>.78)}
+
+ let state=''
+ function cancel(){
+  resetStick();dragTouch=null;touchState.reset()
+  for(const [,rel] of [...heldBtns.entries()])rel()
+  heldBtns.clear()
+  press('aim',false);press('shot',false)
  }
- function release(){
-  stick.firstChild.style.transform=''
-  for(const k of ['KeyA','KeyD','KeyW','KeyS','ShiftLeft'])if(state!=='ride'||!['KeyW','KeyS'].includes(k))change(k,false)
- }
- pad(stick,axis,axis,release)
- function cancel(){for(let k of [...held])change(k,false);release();press('aim',false);press('shot',false)}
- window.addEventListener('blur',cancel);board.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})
+ window.addEventListener('blur',cancel)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
+ board.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})
  document.getElementById('wheel').addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')return
   e.preventDefault();const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2

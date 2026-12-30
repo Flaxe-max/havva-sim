@@ -7,6 +7,7 @@ import {scene,group,part,link,rounded,shadow,V,PI,clamp,mix} from './scene'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import glb from '../assets/havva.glb'
 import ikbalGlb from '../assets/ikbal.glb'
+import mertGlb from '../assets/mert.glb'
 const spillTexture=canvas(96,96,c=>{
  const g=c.createRadialGradient(48,48,0,48,48,48)
  g.addColorStop(0,'#fff9df');g.addColorStop(.48,'#fff9df69');g.addColorStop(1,'#fff9df00')
@@ -117,10 +118,20 @@ export function garage(){
     part(v.body,0,1.02,-1.67,1.64,.05,.94,0x28262b)
    }
  }
- for(let i=0;i<18;i++){
+ for(let i=0;i<28;i++){
  let s=i%2===0?1:-1
- let v=vehicle(false,s*((55+48*i)%210),(i%5)*68+s*3,PI*.5*s,[0xdfceae,0xd4a933,0x355572,0xeae9de,0x464748,0x425b4e,0xd0d4dc][i%7],true)
- v.speed=6+(i%7)*.54
+ const isTaxi=i%7===1,isDolmus=i%9===4
+ let v=vehicle(false,s*((42+41*i)%225),(i%5)*68+s*3,PI*.5*s,isTaxi?0xf4be2a:isDolmus?0xeae6d4:[0xdfceae,0xd4a933,0x355572,0xeae9de,0x464748,0x425b4e,0xd0d4dc,0x9b3732,0x2e5872][i%9],true)
+ v.speed=5.8+(i%7)*.62
+ if(isTaxi){
+  const cap=part(v.body,0,1.69,0,.64,.16,.24,0x141a24)
+  part(v.body,0,1.69,0,.56,.12,.26,new T.MeshBasicMaterial({color:0xffd84a}))
+  v.name='Taksi'
+ }else if(isDolmus){
+  part(v.body,0,1.46,-.55,1.8,1.15,2.75,0xeae6d4)
+  part(v.body,0,1.9,.86,1.64,.24,.08,0x2180b8)
+  v.name='Dolmuş'
+ }
  }
 }
 export function animateVehicle(car,dt){
@@ -186,21 +197,35 @@ async function loadAvatar(b64,idleTemplate=null,havvaHipY=.97){
 export async function character(){
  const havva=await loadAvatar(glb)
  const ikbal=await loadAvatar(ikbalGlb,havva.idleClip,havva.hipY)
- const heroes=[havva,ikbal]
- let root=group(scene),partner=group(scene),active=0
- let blob=shadow(root,1.23,.92),partnerBlob=shadow(partner,1.23,.92)
- root.add(havva.model);partner.add(ikbal.model);partner.visible=false
+ const mert=await loadAvatar(mertGlb,havva.idleClip,havva.hipY)
+ const heroes=[havva,ikbal,mert]
+ // Each hero has a dedicated container so ALL 3 can exist in-world simultaneously (live 3D menu + duo/trio hangouts!)
+ let root=group(scene),partner=group(scene),partner2=group(scene),active=0
+ let blob=shadow(root,1.23,.92),partnerBlob=shadow(partner,1.23,.92),partner2Blob=shadow(partner2,1.23,.92)
+ let partnerIds=[1,2]
+ const containers=[root,partner,partner2]
+ const blobs=[blob,partnerBlob,partner2Blob]
+ function syncContainers(){
+  const others=[0,1,2].filter(i=>i!==active)
+  partnerIds=others
+  root.add(heroes[active].model)
+  partner.add(heroes[others[0]].model)
+  partner2.add(heroes[others[1]].model)
+  for(const h of heroes){h.model.position.set(0,0,0);h.model.rotation.set(0,0,0)}
+ }
+ syncContainers()
+ partner.visible=partner2.visible=false
  function cur(){return heroes[active]}
- function other(){return heroes[1-active]}
- function setHero(second){
-  const idx=second?1:0
+ function setHero(target){
+  const idx=typeof target==='number'?clamp(Math.round(target),0,2):(target?1:0)
   if(idx===active)return false
   active=idx
-  root.add(cur().model)
-  partner.add(other().model)
-  cur().model.position.set(0,0,0);cur().model.rotation.set(0,0,0)
-  other().model.position.set(0,0,0);other().model.rotation.set(0,0,0)
+  syncContainers()
   return true
+ }
+ function slotOf(heroIdx){
+  if(heroIdx===active)return 0
+  return heroIdx===partnerIds[0]?1:2
  }
  function aimFor(h,container,from,to,vec,weight){
   let bones=h.bones,a=bones[from],b=bones[to]
@@ -228,9 +253,11 @@ export async function character(){
  }
  function aim(from,to,vec,weight){aimFor(cur(),root,from,to,vec,weight)}
  function reach(side,goal,blend){reachFor(cur(),root,side,goal,blend)}
- function partnerAim(from,to,vec,weight){aimFor(other(),partner,from,to,vec,weight)}
- function partnerReach(side,goal,blend){reachFor(other(),partner,side,goal,blend)}
- function pose(h,container,blobMesh,dt,v,ride,seat,jump,aimFn,reachFn,passMode=false){
+ function heroAim(heroIdx,from,to,vec,weight){const sl=slotOf(heroIdx);aimFor(heroes[heroIdx],containers[sl],from,to,vec,weight)}
+ function heroReach(heroIdx,side,goal,blend){const sl=slotOf(heroIdx);reachFor(heroes[heroIdx],containers[sl],side,goal,blend)}
+ function partnerAim(from,to,vec,weight){heroAim(partnerIds[0],from,to,vec,weight)}
+ function partnerReach(side,goal,blend){heroReach(partnerIds[0],side,goal,blend)}
+ function pose(h,container,blobMesh,dt,v,ride,seat,jump,aimFn,reachFn,passSlot=0){
   const {bones,mixer,actions}=h
   const speed=Math.abs(v),walk=clamp(speed/1.65,0,1),run=clamp((speed-2)/2,0,1)
   let values=[run,walk-run,1-walk]
@@ -243,8 +270,10 @@ export async function character(){
    aimFn('LeftUpLeg','LeftLeg',[.08,-.65,.7],jump);aimFn('RightLeg','RightFoot',[0,-1,-.55],jump)
   }
   if(ride&&seat>0){
-   let bike=ride.bike,pass=!!ride.passenger||passMode
-   hip.position.lerp(new V(bike?0:pass?-.425:.425,bike?(pass?.96:.93):.712,bike?(pass?-.56:-.217):-.074),seat)
+   let bike=ride.bike,pass=!!ride.passenger||passSlot>0
+   const seatX=bike?0:passSlot===2?.42:pass?-.425:.425
+   const seatZ=bike?(pass?-.56:-.217):(passSlot===2?-.78:-.074)
+   hip.position.lerp(new V(seatX,bike?(pass?.96:.93):.712,seatZ),seat)
    hip.quaternion.slerp(new T.Quaternion().setFromAxisAngle(new V(1,0,0),bike?.16:-.12),seat)
    aimFn('Neck','Head',[0,1,.02],seat)
    for(let side of ['Left','Right']){
@@ -254,21 +283,27 @@ export async function character(){
     orient('Leg','Foot',[0,-.42,bike?-.179:.34])
     orient('Foot','ToeBase',[0,-.18,1])
     let turn=-(ride.turn||0)*.68
-    const target=pass?(bike?new V(s*.22,1.08,-.12):new V(-.425+s*.149,.891,.276)):bike?new V(s*.33,1.147,.291):new V(.425+s*.149*Math.cos(turn),1.191+s*.149*Math.sin(turn),.373)
+    const target=pass?(bike?new V(s*.22,1.08,-.12):new V(seatX+s*.149,.891,seatZ+.35)):bike?new V(s*.33,1.147,.291):new V(.425+s*.149*Math.cos(turn),1.191+s*.149*Math.sin(turn),.373)
     reachFn(side,target,seat)
    }
   }
  }
  function update(dt,v,ride,seat,jump){
-  pose(cur(),root,blob,dt,v,ride,seat,jump,aim,reach,false)
+  pose(cur(),root,blob,dt,v,ride,seat,jump,aim,reach,0)
+ }
+ function updateHero(heroIdx,dt,visible,pos,yaw=0,v=0,ride=null,seat=0,yOff=0,passSlot=1){
+  const sl=slotOf(heroIdx)
+  const cont=containers[sl],bm=blobs[sl]
+  cont.visible=!!visible
+  if(!visible)return
+  cont.position.set(pos[0],.028+yOff,pos[1])
+  cont.rotation.set(0,yaw,ride?ride.body.rotation.z*seat:0,'YXZ')
+  pose(heroes[heroIdx],cont,bm,dt,v,ride,seat,0,(a,b,vec,w)=>heroAim(heroIdx,a,b,vec,w),(s,g,b)=>heroReach(heroIdx,s,g,b),passSlot)
  }
  function updatePartner(dt,visible,pos,yaw=0,v=0,ride=null,seat=0,yOff=0){
-  partner.visible=!!visible
-  if(!visible)return
-  partner.position.set(pos[0],.028+yOff,pos[1])
-  partner.rotation.set(0,yaw,ride?ride.body.rotation.z*seat:0,'YXZ')
-  pose(other(),partner,partnerBlob,dt,v,ride,seat,0,partnerAim,partnerReach,true)
+  updateHero(partnerIds[0],dt,visible,pos,yaw,v,ride,seat,yOff,1)
  }
- return {root,partner,havva,ikbal,setHero,update,updatePartner,partnerAim,partnerReach,get bones(){return cur().bones},get partnerBones(){return other().bones},get isSecond(){return active===1},reach,aim}
+ function containerOf(heroIdx){return containers[slotOf(heroIdx)]}
+ return {root,partner,partner2,havva,ikbal,mert,heroes,setHero,update,updatePartner,updateHero,containerOf,heroAim,heroReach,partnerAim,partnerReach,get bones(){return cur().bones},get partnerBones(){return heroes[partnerIds[0]].bones},get heroIndex(){return active},get isSecond(){return active===1},get isMert(){return active===2},reach,aim}
 }
 

@@ -30,8 +30,25 @@ private final class HavvaSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
 }
 
+// Custom WKWebView that completely suppresses iOS Copy/Paste/Lookup/Edit callouts
+private final class GameWebView: WKWebView {
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        return false
+    }
+
+    override func buildMenu(with builder: UIMenuBuilder) {
+        if #available(iOS 16.0, *) {
+            builder.remove(menu: .lookup)
+            builder.remove(menu: .share)
+            builder.remove(menu: .standardEdit)
+            builder.remove(menu: .replace)
+        }
+        super.buildMenu(with: builder)
+    }
+}
+
 final class GameViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelegate {
-    private var webView: WKWebView!
+    private var webView: GameWebView!
     private let schemeHandler = HavvaSchemeHandler()
 
     override var prefersStatusBarHidden: Bool { true }
@@ -50,14 +67,33 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
         config.allowsAirPlayForMediaPlayback = false
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 
-        let wv = WKWebView(frame: view.bounds, configuration: config)
+        // Inject native touch-callout & text-selection lock before document parses
+        let lockJS = """
+        (function(){
+          var s=document.createElement('style');
+          s.textContent='html,body,*,button,div,span,p,h1,h2,h3,img,svg,canvas{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important;-webkit-tap-highlight-color:transparent!important}input[type=range]{-webkit-user-select:auto!important}';
+          (document.head||document.documentElement).appendChild(s);
+          ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend'].forEach(function(ev){
+            window.addEventListener(ev,function(e){if(!e.target||e.target.tagName!=='INPUT')e.preventDefault();},{passive:false,capture:true});
+          });
+        })();
+        """
+        let script = WKUserScript(source: lockJS, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        config.userContentController.addUserScript(script)
+
+        let wv = GameWebView(frame: view.bounds, configuration: config)
         wv.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         wv.isOpaque = false
         wv.backgroundColor = view.backgroundColor
         wv.scrollView.backgroundColor = view.backgroundColor
         wv.scrollView.isScrollEnabled = false
         wv.scrollView.bounces = false
+        wv.scrollView.bouncesZoom = false
+        wv.scrollView.delaysContentTouches = false
+        wv.scrollView.canCancelContentTouches = false
         wv.scrollView.contentInsetAdjustmentBehavior = .never
+        wv.scrollView.panGestureRecognizer.isEnabled = false
+        wv.scrollView.pinchGestureRecognizer?.isEnabled = false
         wv.scrollView.delegate = self
         wv.allowsBackForwardNavigationGestures = false
         wv.allowsLinkPreview = false
@@ -72,6 +108,24 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
     }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        disableSelectionGestures(in: webView)
+    }
+
+    private func disableSelectionGestures(in view: UIView) {
+        if let recognizers = view.gestureRecognizers {
+            for gr in recognizers {
+                let name = String(describing: type(of: gr))
+                if gr is UILongPressGestureRecognizer || name.contains("Highlight") || name.contains("Selection") || name.contains("Loupe") {
+                    gr.isEnabled = false
+                }
+            }
+        }
+        for sub in view.subviews {
+            disableSelectionGestures(in: sub)
+        }
+    }
 
     func webView(
         _ webView: WKWebView,

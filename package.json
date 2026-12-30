@@ -1,11 +1,11 @@
 {
   "name": "havva-simulator",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
     "ios:prepare": "node build.cjs && node -e \"require('fs').copyFileSync('HavvaSimulator.html','ios/HavvaSimulator/HavvaSimulator.html')\"",
-    "test": "node build.cjs --test && node qa/test.cjs && node qa/park.cjs && node qa/stories.cjs && node qa/city.cjs && node qa/transport.cjs && node qa/light.cjs && node qa/life.cjs && node qa/jobs.cjs && node qa/touch.cjs && node qa/extra.cjs && node qa/features.cjs && node qa/duo.cjs",
+    "test": "node build.cjs --test && node qa/test.cjs && node qa/park.cjs && node qa/stories.cjs && node qa/city.cjs && node qa/transport.cjs && node qa/light.cjs && node qa/life.cjs && node qa/jobs.cjs && node qa/touch.cjs && node qa/extra.cjs && node qa/features.cjs && node qa/duo.cjs && node qa/v3.cjs",
     "windows": "node build.cjs && powershell -NoProfile -File desktop/build.ps1",
     "optimize": "node optimize.cjs",
     "test:release": "node build.cjs && node qa/release.cjs"

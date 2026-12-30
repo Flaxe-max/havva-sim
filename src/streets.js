@@ -16,7 +16,7 @@ export const street={id:-1,shots:0,foot:false,aim:false,shoot:false,tap:false,zo
 export const safe=(x,z)=>homeZone(x,z)||clubZone(x,z)||(z<22&&z> -68&&Math.abs(x)<47)||(z<189&&z>143&&Math.abs(x-155)<25)||inside(x,z)
 export const rivals=[]
 export function crowd(p,t,dt,clock){
- const hour=clock/60,count=Math.ceil((prefs.density?18:9)*(hour<6||hour>=23?.44:hour>=7&&hour<10||hour>=16&&hour<20?1:.78))
+ const hour=clock/60,count=Math.ceil((prefs.density?28:14)*(hour<6||hour>=23?.48:hour>=7&&hour<10||hour>=16&&hour<20?1:.82))
  for(let [i,v] of traffic.entries()){
   const s=i%2===0?1:-1,q=v.root.position
   if(v.taken)continue

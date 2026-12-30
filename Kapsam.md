@@ -1,4 +1,4 @@
-# Havva Simulator 1.5 • 100 mekanik
+# Havva Simulator 3.0 • 100 mekanik
 
 **Var** oynanabilir bir işlevi, **Kısmi** sınırlı bir uygulamayı, **Açık** henüz eklenmemiş bir özelliği gösterir. Bu liste kaynak kodu kapsamıdır. Her satır ayrı ayrı oynanarak sınanmadı.
 
@@ -63,7 +63,7 @@
 51. **Var** • Motor, fren, lastik ve süspansiyon için üçer seviye.
 52. **Var** • Boya, jant rengi ve otomobil cam filmi.
 53. **Kısmi** • B ile bagaj menüsü ve erzak kutusu. Kapak animasyonu yok.
-54. **Var** • V ile iki radyo istasyonu arasında geçiş.
+54. **Var** • V ile 4 müzikli radyo istasyonu (Ova FM, Neon 06 FM, Bozkır Trap, Polatlı Pop) + Özel MP3 kanalı arasında geçiş.
 55. **Kısmi** • Yerel Türkçe sistem sesi varsa duyurular ve reklam seslendirilir. Diğer cihazlarda altyazı gösterilir.
 56. **Var** • Araç durmuşken telefon kullanılabilir.
 57. **Var** • Sedan, motosiklet, minibüs ve kamyonet. Büyük araçlar sedan tabanlı.
@@ -99,9 +99,9 @@
 81. **Kısmi** • Kayıp Kayıt kararı şehir finalini etkiler. Okul hikâyesi doğrusal.
 82. **Kısmi** • Son Çekim sessiz veya aksiyonlu oynanabilir. Çatışma simülasyonu görevden ayrı.
 83. **Kısmi** • Araç seçimi, yakıt ve yükseltmeler.
-84. **Var** • Havva ve İkbal arasında C veya L ile GTA tarzı akıcı havadan geçiş animasyonu. İkbal kendi 3B model ve animasyonlarını kullanır, diğer karakter şehirde kendi konumunda bekler.
-85. **Var** • Havva işlerden ek 10 ₺ alır, İkbal süreli işlere %35 süre ekler.
-86. **Var** • Cem, Ece ve İkbal için süreli ekip işleri.
+84. **Var** • Havva, İkbal ve Mert arasında C (basılı tut) GTA 6 tarzı portre seçicisi ve akıcı havadan geçiş animasyonu; tüm karakterlerin özgün 3B modeli ve Buluşma (Meet Up) yapay zekâsı vardır.
+85. **Var** • Havva ek 10 ₺ iş geliri alır, İkbal süreli işlere %35 süre ekler, Mert illegal işlerde +%25 gelir ve hızlı polis soğuması sağlar.
+86. **Var** • Cem, Ece, İkbal ve Mert için süreli ekip işleri.
 87. **Var** • Güven beşe ulaşınca ekip yönetimi açılır. Tamamlanan işler güveni yükseltir.
 88. **Var** • Beş çok aşamalı iş.
 89. **Kısmi** • Gece Turu zamana karşı kontrol noktaları. Rakip yarışçı yok.

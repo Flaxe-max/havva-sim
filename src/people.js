@@ -108,7 +108,7 @@ export function actors(t,focus,hour=12){
  let u=len?npc.progress%(4*len):0,sign=u<2*len?1:-1
  root.position.x=x+(len?-len+(sign>0?u:4*len-u):0)
  let dist=camera.position.distanceToSquared(root.position)
- root.visible=dist<78*78
+ root.visible=dist<96*96
  if(!root.visible)continue
  const dx=focus.x-root.position.x,dz=focus.z-z,near=dx*dx+dz*dz<24
  const phase=npc.moving?t*7+q:npc.progress*6.18+q,stride=len||npc.moving?Math.sin(phase):0

@@ -344,11 +344,15 @@ function town(){
 export function city(){
  town();shore(block);populateCity();batch()
  walker(-55.25,95.4,0,0,'courier');walker(77.8,180,0,0,'director');walker(-21.4,222.8,0,0,'courier');walker(-1.93,-45.64,0,0);walker(-141,106,0,0);walker(39,154,0,0);walker(53,-12.35,0,0);walker(-6,-22,4,.87);walker(12,-23,6,.94);walker(19,-22,5,.77);walker(-17,-7.72,8,.84);walker(46,-8,11,1.08)
- for(let i=0;i<48;i++)walker(-190+rand()*365,68*(i%5)+8.18,12,1+rand()*.3)
+ for(let i=0;i<78;i++)walker(-205+rand()*390,68*(i%5)+(i%2?8.3:-8.3),14,1+rand()*.35)
+ // Park strollers, Çarşı shoppers & Kartaltepe plaza life
+ for(const [x,z,l] of [[-148,98,6],[-134,116,5],[-152,110,7],[28,158,6],[44,158,5],[146,188,6],[164,188,5],[76,186,6],[-46,96,6],[-18,228,6],[84,280,5],[42,279,4]]){
+  walker(x,z,l,.85+rand()*.35)
+ }
 }
-export function updateCity(t,focus,hour,dt=.016){
+export function updateCity(t,focus,hour,dt=.016,inMenu=false){
  for(let flag of flags){let a=flag.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i);a.setZ(i,.13*x*Math.sin(4*x-5*t+a.getY(i)*.63))}a.needsUpdate=true}
  actors(t,focus,hour)
  clubStep(t,dt,focus)
- cityPropsStep(t,focus)
+ cityPropsStep(t,focus,inMenu)
 }

@@ -1,9 +1,10 @@
 import {rural,shoreAction,boatStep,dock} from './outskirts'
 import {homeZone,extras} from './flat'
 import {clubZone,nearHideout} from './club'
-import {mobile,touch} from './touch'
+import {mobile,touch,touchState} from './touch'
 import {createAudio} from './sfx'
 import {createDuo} from './duo'
+import {createRadio} from './radio'
 let pad=()=>{}
 import {cityLife} from './life'
 let daily
@@ -26,7 +27,7 @@ import {mapDraw,pointAt,setPin,pin,initRoute,resetRoute} from './nav'
 const $=id=>document.getElementById(id),keys=new Set(),held=k=>keys.has(k)
 const ui=['phone','menu','hud','modal','mapLayer','load','wheel','range','cinema','focusGame','prefs']
 let mode='load',game=false,person,ride=null,boarding=null,seat=0,walkSpeed=0,heading=0,pitch=.215,zoom=4.1,face=PI,t=0,clock=489,vy=0,jump=0
-let simTime=0,driveLook=0,routeTick=0,toastTimer,popupAction,cut=0,sfx,duo,duoHold=null,duoTimer=null
+let simTime=0,driveLook=0,routeTick=0,toastTimer,popupAction,cut=0,sfx,duo,radioCtrl,duoHold=null,duoTimer=null
 const p=new V(0,0,7.82),velocity=new V(),focus=new V(),eye=new V()
 const storeKey='havva.polatli.v1'
 let save={},photo=null
@@ -47,49 +48,62 @@ const marker=new T.Mesh(new T.RingGeometry(1.22,1.33,56),new T.MeshBasicMaterial
 let service,phone,movie,chapter,pupTimer=0,climate,mixBus,amb,ops,rangeRequest=false,free=false,focused=-1,navMenu,navBox,userTime=null,heroSwitch=null
 let wallet={balance:240,top:'#ffffff',paint:null}
 try{Object.assign(wallet,JSON.parse(localStorage.getItem('havva.wallet')))}catch{}
+const HERO_META=[['HAVVA','İşlerden +10 ₺ ek gelir'],['İKBAL','+%35 daha uzun teslimat süresi'],['MERT','İllegal +%25 gelir • Hızlı soğuma']]
 function cancelSwitch(){heroSwitch=null;if($('switchBanner'))$('switchBanner').hidden=true}
 function closeDuoWheel(){clearTimeout(duoTimer);duoTimer=null;duoHold=null;if($('duoWheel'))$('duoWheel').hidden=true}
 function setDuoPick(idx){
  if(!duoHold)return
+ idx=(idx+3)%3
  if(duoHold.pick!==idx){duoHold.pick=idx;sfx?.ui('hover')}
- $('duoCard0')?.classList.toggle('sel',idx===0)
- $('duoCard1')?.classList.toggle('sel',idx===1)
+ for(let i=0;i<3;i++)$('duoCard'+i)?.classList.toggle('sel',idx===i)
+ refreshDuoUI()
 }
 function refreshDuoUI(){
  const bond=Math.round(daily?.life?.bond??30)
- $('duoMeetText').textContent=(duo?.active||duo?.arriving)?'AYRIL':'BULUŞ'
+ const pick=duoHold?duoHold.pick:(daily?.life?.hero===1?0:1)
+ const isTargetActive=(duo?.active||duo?.arriving)&&(duo.state.targetHero===pick||duo.state.squad.includes(pick))
+ $('duoMeetText').textContent=isTargetActive?'AYRIL':'BULUŞ'
  $('duoBondPct').textContent=bond+'%'
  $('bondStop')?.setAttribute('offset',clamp(bond,12,96)+'%')
- const cur=daily?.life?.second?1:0
+ const cur=daily?.life?.hero??0
  const busyIcon=street.heat?'🔥':ride?'🚗':duo?.active?'🤝':''
- $('duoBadge0').textContent=cur===0?(busyIcon||'★'):(duo?.arriving?'🚗':duo?.active?'🤝':'★')
- $('duoBadge1').textContent=cur===1?(busyIcon||'⚡'):(duo?.arriving?'🚗':duo?.active?'🤝':'⚡')
+ const icons=['★','⚡','🔥']
+ for(let i=0;i<3;i++){
+  const el=$('duoBadge'+i);if(!el)continue
+  const inDuo=duo?.active&&(duo.state.targetHero===i||duo.state.squad.includes(i))
+  const arriving=duo?.arriving&&duo.state.targetHero===i
+  el.textContent=cur===i?(busyIcon||icons[i]):arriving?'🚗':inDuo?'🤝':icons[i]
+ }
 }
 function openDuoWheel(sticky=false){
- if(!duoHold)duoHold={pick:daily.life.second?0:1,acted:false,opened:false,sticky}
+ const cur=daily?.life?.hero??0
+ if(!duoHold)duoHold={pick:cur===0?1:0,acted:false,opened:false,sticky}
  duoHold.opened=true;duoHold.sticky=sticky
+ for(let i=0;i<3;i++)$('duoCard'+i)?.classList.toggle('sel',duoHold.pick===i)
  refreshDuoUI()
- $('duoCard0')?.classList.toggle('sel',duoHold.pick===0)
- $('duoCard1')?.classList.toggle('sel',duoHold.pick===1)
  $('duoWheel').hidden=false;$('duoHint').hidden=true
  sfx?.ui('open')
 }
-function startSwitch(from,to,second){
+function startSwitch(from,to,heroIdx){
  closeDuoWheel()
  ops.equip(-1);service.reset();velocity.setScalar(0);jump=vy=0;setPin(null)
- person.setHero(second)
+ const prevIdx=person.heroIndex
+ person.setHero(heroIdx)
  p.set(to[0],0,to[1]);heading=0;face=PI;pitch=.215;cut=0
  person.root.position.set(to[0],.028,to[1]);person.root.rotation.set(0,PI,0)
- if(duo?.active){duo.state.pos.set(from[0],0,from[1]);duo.state.yaw=PI}
- person.updatePartner(.016,true,from,PI)
+ if(duo?.active){
+  if(duo.state.targetHero===heroIdx){duo.state.targetHero=prevIdx;duo.state.pos.set(from[0],0,from[1]);duo.state.yaw=PI}
+  else if(duo.state.squad.includes(heroIdx)){duo.state.squad=duo.state.squad.map(x=>x===heroIdx?prevIdx:x);duo.state.pos2.set(from[0],0,from[1]);duo.state.yaw2=PI}
+ }
+ person.updateHero(prevIdx,.016,true,from,PI)
  updateWallet()
  const closeRange=Math.hypot(to[0]-from[0],to[1]-from[1])<16
- $('swName').textContent=second?'İKBAL':'HAVVA'
- $('swSub').textContent=second?'%35 daha uzun teslimat süresi':'İşlerden +10 ₺ ek gelir'
+ $('swName').textContent=HERO_META[heroIdx]?.[0]||'HAVVA'
+ $('swSub').textContent=HERO_META[heroIdx]?.[1]||''
  $('switchBanner').hidden=false
  $('lens').animate([{background:'#ffffff38'},{background:'transparent'}],{duration:300})
  sfx?.switchBeat(0)
- heroSwitch={from:new V(from[0],0,from[1]),to:new V(to[0],0,to[1]),time:0,dur:closeRange?.95:2.35,closeRange,beat:0,startCam:camera.position.clone(),startLook:focus.clone(),startFov:camera.fov,second}
+ heroSwitch={from:new V(from[0],0,from[1]),to:new V(to[0],0,to[1]),time:0,dur:closeRange?.95:2.35,closeRange,beat:0,startCam:camera.position.clone(),startLook:focus.clone(),startFov:camera.fov,heroIdx}
 }
 function updateWallet(){
  try{localStorage.setItem('havva.wallet',JSON.stringify(wallet))}catch{}
@@ -150,17 +164,17 @@ function openPhone(){
 }
 function preferences(){optionMenu(show,()=>game?pause():show('menu'),clock,value=>{clock=userTime=value})}
 function freeRoam(){
- start();free=true;cancelSwitch();const second=!!wallet.life?.second;person.setHero(second);updateWallet();setPin(null)
- const saved=wallet.life?.positions?.[second?1:0];p.set(saved?saved[0]:155,0,saved?saved[1]:194);heading=0;face=PI;cut=0
- clock=userTime??1040;sync();show('hud');toast(mobile?'Map   /   Bir konum seç':'M   /   Haritadan bir konum seç')
+ start();free=true;cancelSwitch();const hero=wallet.life?.hero??(wallet.life?.second?1:0);person.setHero(hero);updateWallet();setPin(null)
+ const saved=wallet.life?.positions?.[hero];p.set(saved?saved[0]:155,0,saved?saved[1]:194);heading=0;face=PI;cut=0
+ clock=userTime??1040;sync();show('hud');toast(mobile?'Harita   /   Bir konum seç':'M   /   Haritadan bir konum seç')
 }
 function mainMenu(){
- closeDuoWheel();cancelSwitch();duo?.reset();if(rural.aboard)dock(p);daily.cancel();service.reset();ops.reset();ops.equip(-1);movie.place(-1,0);mall.floor=0;mall.active=false;ride=boarding=null;seat=0;game=free=false;person.setHero(false);person.partner.visible=false;updateWallet();velocity.setScalar(0);jump=vy=0
- rides.forEach(v=>resetVehicle(v,v.home));p.set(155,0,194)
+ closeDuoWheel();cancelSwitch();duo?.reset();if(rural.aboard)dock(p);daily.cancel();service.reset();ops.reset();ops.equip(-1);movie.place(-1,0);mall.floor=0;mall.active=false;ride=boarding=null;seat=0;game=free=false;person.setHero(0);person.partner.visible=person.partner2.visible=false;updateWallet();velocity.setScalar(0);jump=vy=0
+ rides.forEach(v=>{v.beams.visible=false;resetVehicle(v,v.home)});p.set(155,0,194)
  $('startText').textContent=save.stage?'DEVAM ET':'OYUNA BAŞLA';show('menu')
 }
 function clearWorld(){
- closeDuoWheel();cancelSwitch();duo?.reset();street.health=100;if(rural.aboard)dock(p);daily.cancel();service.reset();ops.reset();ops.equip(-1);mall.active=false;mall.floor=0;free=false;person.setHero(false);person.partner.visible=false
+ closeDuoWheel();cancelSwitch();duo?.reset();street.health=100;if(rural.aboard)dock(p);daily.cancel();service.reset();ops.reset();ops.equip(-1);mall.active=false;mall.floor=0;free=false;person.setHero(0);person.partner.visible=person.partner2.visible=false
 }
 function pickPoint(index){
  focused=index
@@ -262,7 +276,7 @@ const goal=()=>task()?.slice(2,4)
 const dist=(x,z)=>Math.hypot(x-p.x,z-p.z)
 const distance=v=>dist(v.root.position.x,v.root.position.z)
 function show(name){
- if(name!=='hud')closeDuoWheel()
+ if(name!=='hud'){closeDuoWheel();touchState.reset()}
  if(mode==='hud'&&name!=='hud'){street.tap=street.aim=street.shoot=false}
  if(name!=='hud'&&window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  if(name!=='hud'){sfx?.updateAmbience(false,0,false,0,traffic,p,ambience,false,false,0);sfx?.updateEngine(null,0,false,0)}
@@ -270,7 +284,7 @@ function show(name){
  
  mode=name;$('world').style.cursor=(name==='range'||name==='hud'&&street.id>=0)?'none':'';ui.forEach(id=>$(id).hidden=id!==name);keys.clear()
  if(name!=='hud'&&document.pointerLockElement)document.exitPointerLock()
- if(name!=='hud'){$('duoHint').hidden=true;$('duoBeacon').hidden=true}
+ if(name!=='hud'){$('duoHint').hidden=true;$('duoBeacon').hidden=true;$('radioHud').hidden=true}
 }
 function sound(hz,d=.11,vol=.052,type='sine',end=hz*.78){sfx?.tone(hz,d,vol,type,end)}
 function initSound(){sfx?.ensure()}
@@ -368,7 +382,7 @@ function interact(){
  if(!ride&&street.witness&&street.witness.npc.root.position.distanceTo(p)<4.5){daily.nearby()?.[1]?.();return}
  const dump=!ride?nearHideout(p):null
  if(dump&&(street.heat||!daily.nearby())){ops.toggleHide(p,dump);return}
- const action=daily.nearby();if(action&&(!street.heat||street.search)&&(free||!goal()||dist(...goal())>3.3))return action[1]()
+ const action=daily.nearby();if(action&&(!street.heat||street.search)&&(free||daily.active||!goal()||dist(...goal())>3.3))return action[1]()
  if(dump){ops.toggleHide(p,dump);return}
  if(visit())return
  if(street.id>=0)ops.equip(-1)
@@ -381,7 +395,7 @@ function interact(){
  if((stage===3||stage===5)&&photo){let img=new Image();img.src=photo;img.className='print';img.alt='Polatlı Garı';$('box').querySelector('p').before(img)}
 }
 function resetVehicle(v,home){
- let [x,z,yaw]=home;v.root.position.set(x,.033,z);v.yaw=v.root.rotation.y=yaw;v.turn=v.speed=0;v.body.rotation.z=0;if(v.door){v.door.rotation.y=0;v.otherDoor.rotation.y=0}
+ let [x,z,yaw]=home;v.root.position.set(x,.033,z);v.yaw=v.root.rotation.y=yaw;v.turn=v.speed=0;v.body.rotation.z=0;if(v.beams)v.beams.visible=false;if(v.door){v.door.rotation.y=0;v.otherDoor.rotation.y=0}
 }
 function start(fresh=false){
  clearWorld();updateWallet()
@@ -474,8 +488,10 @@ function move(dx,dz,r,v){
 function updatePlayer(dt){
  if(heroSwitch){person.update(dt,0,null,0,0);return}
  if(street.hidden){velocity.setScalar(0);walkSpeed=0;person.update(dt,0,null,0,0);return}
- let forward=Number(held('KeyW')||held('ArrowUp'))-Number(held('KeyS')||held('ArrowDown'))
- let side=Number(held('KeyD')||held('ArrowRight'))-Number(held('KeyA')||held('ArrowLeft'))
+ let kbFwd=Number(held('KeyW')||held('ArrowUp'))-Number(held('KeyS')||held('ArrowDown'))
+ let kbSide=Number(held('KeyD')||held('ArrowRight'))-Number(held('KeyA')||held('ArrowLeft'))
+ let forward=clamp(kbFwd+(ride?(Number(touchState.gas)-Number(touchState.rev)):(touchState.active?-touchState.y:0)),-1,1)
+ let side=clamp(kbSide+(touchState.active?touchState.x:0),-1,1)
  boatStep(p,t,dt,-side,forward);if(rural.aboard){face=rural.boat.rotation.y;heading=turnTo(heading,face-PI,1-Math.exp(-dt*5));person.root.position.copy(p);person.root.position.y-=.21;person.root.rotation.set(0,face,0);person.update(dt,0,{bike:true,turn:0},1,0);return}
  service.tick(dt)
  if(boarding)transition(dt)
@@ -484,7 +500,7 @@ function updatePlayer(dt){
   if(call.phase==='arrived')toggleRide()
  }
  else if(ride){
- let v=ride,s=v.speed,brake=held('Space'),bike=v.bike
+ let v=ride,s=v.speed,brake=held('Space')||touchState.brake,bike=v.bike
  const stats=daily.vehicle(v,dt);if(!stats.fuel)forward=0
  if(brake||!forward)s=Math.sign(s)*Math.max(0,Math.abs(s)-(brake?21+stats.brakes*4:3.3)*dt)
  else s+=forward*dt*(Math.sign(s)===-forward?15:(bike?10:7.7)*(1+stats.engine*.12))
@@ -495,14 +511,18 @@ function updatePlayer(dt){
  move(a*v.speed*dt,b*v.speed*dt,v.radius,v)
  v.root.position.set(p.x,.033,p.z);face=v.yaw
  }else{
- let speed=held('ShiftLeft')||held('ShiftRight')?(daily.tired?3:5.36):1.89
- let motion=new V(side,0,-forward).normalize().applyAxisAngle(new V(0,1,0),heading).multiplyScalar(speed)
+ const stickMag=touchState.active?Math.hypot(touchState.x,touchState.y):0
+ const sprinting=held('ShiftLeft')||held('ShiftRight')||stickMag>.68
+ let maxSp=sprinting?(daily.tired?3:5.36):1.89
+ let inputVec=new V(side,0,-forward)
+ let mag=Math.min(1,inputVec.length())
+ let motion=mag>.001?inputVec.normalize().applyAxisAngle(new V(0,1,0),heading).multiplyScalar(maxSp*(touchState.active&&!kbFwd&&!kbSide?Math.max(.35,mag):1)):new V()
  velocity.lerp(motion,1-Math.exp(-dt*14))
  walkSpeed=velocity.length()
  if(walkSpeed>.12)face=turnTo(face,Math.atan2(velocity.x,velocity.z),1-Math.exp(-dt*15))
  move(velocity.x*dt,velocity.z*dt,.29)
  vy-=dt*14;jump=Math.max(0,jump+vy*dt);if(!jump)vy=0
- if(walkSpeed>1&&jump===0&&Math.floor(simTime*(speed>2?3.2:2))!==Math.floor((simTime-dt)*(speed>2?3.2:2)))sfx?.footstep(speed>2)
+ if(walkSpeed>1&&jump===0&&Math.floor(simTime*(maxSp>2?3.2:2))!==Math.floor((simTime-dt)*(maxSp>2?3.2:2)))sfx?.footstep(maxSp>2)
  if(!free&&!cityMode()&&stage===0&&dist(...goal())<4.35)next()
  }
  if(ride&&driveLook<simTime)heading=turnTo(heading,ride.yaw-PI,1-Math.exp(-dt*4.45))
@@ -569,9 +589,9 @@ function follow(dt){
   }
   camera.lookAt(curLook);camera.updateProjectionMatrix()
   if(u>=1){
-   const sec=sw.second
+   const idx=sw.heroIdx
    cancelSwitch()
-   toast(sec?'İkbal   /   Daha uzun teslimat süresi':'Havva   /   Daha çok iş geliri')
+   toast((HERO_META[idx]?.[0]||'Havva')+'   /   '+(HERO_META[idx]?.[1]||''))
   }
   return
  }
@@ -584,12 +604,23 @@ function follow(dt){
  camera.fov=mix(camera.fov,57-ads*(street.id===2?26:18)+Math.abs(ride?.speed||0)*.42,drift);camera.updateProjectionMatrix()
 }
 function intro(dt){
+ // Live 3D Cinematic Main Menu featuring ALL THREE characters (Havva, Mert, İkbal) + crimson coupe at twilight!
  marker.visible=false
- let a=-.19+.054*Math.sin(t*.17)
- person.root.position.set(151.64,.034,191.35);person.root.rotation.set(0,-.41,0)
+ person.setHero(0)
+ const a=-.22+.11*Math.sin(t*.18)
+ person.root.visible=true
+ person.root.position.set(151.05,.034,191.55);person.root.rotation.set(0,-.28,0)
  person.update(dt,0,null,0,0)
- camera.position.set(151.64+Math.sin(a)*3.24,1.21+Math.sin(t*.32)*.045,191.35+Math.cos(a)*3.24)
- camera.fov=42;camera.updateProjectionMatrix();camera.lookAt(150.65,1.09,191.31)
+ person.updateHero(2,dt,true,[152.12,190.85],-.44,0,null,0,0,1)
+ person.updateHero(1,dt,true,[153.22,191.38],-.62,0,null,0,0,1)
+ const heroCar=rides[0]
+ if(heroCar){
+  heroCar.root.position.set(152.45,.033,188.65)
+  heroCar.yaw=heroCar.root.rotation.y=-.78
+  heroCar.beams.visible=true
+ }
+ camera.position.set(151.35+Math.sin(a)*4.65,1.38+Math.sin(t*.34)*.055,191.5+Math.cos(a)*4.65)
+ camera.fov=39;camera.updateProjectionMatrix();camera.lookAt(150.78,1.16,190.85)
 }
 function hud(){
  let g=mall.active?null:goal(),v=nearest()
@@ -662,7 +693,7 @@ function hud(){
   duoB.style.top=clamp(back?46:50-50*sc.y,22,68)+'%'
   duoB.textContent=(back?(sc.x>0?'‹  ':'›  '):'')+duo.partnerName()+' geliyor  ·  '+Math.max(1,Math.round(p.distanceTo(duo.car.root.position)))+' m'
  }
- $('duoHint').hidden=mobile||!free||!!ride||!!heroSwitch||!$('duoWheel').hidden||street.id>=0
+ $('duoHint').hidden=mobile||cityMode()||!!ride||!!heroSwitch||!$('duoWheel').hidden||street.id>=0
  if(performance.now()>routeTick){
  routeTick=performance.now()+65
  mapDraw($('mini').getContext('2d'),p,heading,goal())
@@ -689,14 +720,14 @@ function recover(){
  }}
 }
 function controls(){
- daily=cityLife({wallet,p,modal,resume,toast,save:updateWallet,sound,read:()=>({ride,free,inMall:mall.active,clock}),time:m=>clock=(clock+m)%1440,go:(x,z,yaw)=>{ops.equip(-1);service.reset();velocity.setScalar(0);jump=vy=0;heading=yaw;face=yaw+PI;p.set(x,0,z);pitch=.12;cut=0;setPin(null)},person,ops,onSwitch:startSwitch,duo});service=transport(toast,sound)
+ daily=cityLife({wallet,p,modal,resume,toast,save:updateWallet,sound,read:()=>({ride,free,inMall:mall.active,clock}),time:m=>clock=(clock+m)%1440,go:(x,z,yaw)=>{ops.equip(-1);service.reset();velocity.setScalar(0);jump=vy=0;heading=yaw;face=yaw+PI;p.set(x,0,z);pitch=.12;cut=0;setPin(null)},person,ops,onSwitch:startSwitch,duo,radioCtrl});service=transport(toast,sound)
  phone=handset(p,wallet,requestCar,()=>{service.reset();sound(267)},resume,()=>{resume();mapToggle()},sound,daily)
- $('duoCard0').onmouseenter=()=>setDuoPick(0)
- $('duoCard1').onmouseenter=()=>setDuoPick(1)
- $('duoCard0').onclick=()=>{const pick=0;closeDuoWheel();if(daily.life.second)daily.switchHero(false)}
- $('duoCard1').onclick=()=>{const pick=1;closeDuoWheel();if(!daily.life.second)daily.switchHero(true)}
- $('duoMeetBtn').onclick=()=>{if(duoHold)duoHold.acted=true;closeDuoWheel();duo.meetup(p,daily.life)}
- $('duoCheckBtn').onclick=()=>{if(duoHold)duoHold.acted=true;closeDuoWheel();duo.checkin(p,daily.life)}
+ for(let i=0;i<3;i++){
+  $('duoCard'+i).onmouseenter=()=>setDuoPick(i)
+  $('duoCard'+i).onclick=()=>{closeDuoWheel();if(daily.life.hero!==i)daily.switchHero(i)}
+ }
+ $('duoMeetBtn').onclick=()=>{const target=duoHold?.pick;if(duoHold)duoHold.acted=true;closeDuoWheel();duo.meetup(p,daily.life,target)}
+ $('duoCheckBtn').onclick=()=>{const target=duoHold?.pick;if(duoHold)duoHold.acted=true;closeDuoWheel();duo.checkin(p,daily.life,target)}
  $('quitBtn').hidden=!native;$('quitBtn').onclick=()=>native?.postMessage('quit')
  navMenu=selectable($('startNav'),sound)
  $('freeBtn').onclick=freeRoam;$('setupBtn').onclick=preferences
@@ -748,17 +779,18 @@ function controls(){
  if(mode==='mapLayer'){if(k==='Escape'||k==='KeyM')mapToggle();return}
  if(mode!=='hud')return
  if(duoHold?.opened){
-  if(k==='KeyA'||k==='ArrowLeft'){setDuoPick(0);return}
-  if(k==='KeyD'||k==='ArrowRight'){setDuoPick(1);return}
-  if(k==='KeyE'||k==='Digit1'){duoHold.acted=true;closeDuoWheel();duo.meetup(p,daily.life);return}
-  if(k==='KeyQ'||k==='Digit2'){duoHold.acted=true;closeDuoWheel();duo.checkin(p,daily.life);return}
+  if(k==='KeyA'||k==='ArrowLeft'){setDuoPick(duoHold.pick+2);return}
+  if(k==='KeyD'||k==='ArrowRight'){setDuoPick(duoHold.pick+1);return}
+  if(k==='KeyE'||k==='Digit1'){const tgt=duoHold.pick;duoHold.acted=true;closeDuoWheel();duo.meetup(p,daily.life,tgt);return}
+  if(k==='KeyQ'||k==='Digit2'){const tgt=duoHold.pick;duoHold.acted=true;closeDuoWheel();duo.checkin(p,daily.life,tgt);return}
   if(k==='Escape'||(k==='KeyC'&&duoHold.sticky)){closeDuoWheel();return}
   return
  }
- if((k==='KeyC'||k==='AltLeft')&&free&&!boarding&&!street.hidden){
+ if((k==='KeyC'||k==='AltLeft')&&!cityMode()&&!boarding&&!street.hidden){
   if(k==='AltLeft')e.preventDefault()
+  const cur=daily.life.hero??0
   if(mobile){openDuoWheel(true);return}
-  duoHold={pick:daily.life.second?0:1,acted:false,opened:false,sticky:false}
+  duoHold={pick:cur===0?1:0,acted:false,opened:false,sticky:false}
   if(k==='AltLeft')openDuoWheel(false)
   else duoTimer=setTimeout(()=>{if(duoHold&&!duoHold.acted)openDuoWheel(false)},135)
   return
@@ -786,7 +818,7 @@ function controls(){
   if((e.code==='KeyC'||e.code==='AltLeft')&&duoHold&&!duoHold.sticky){
    const {pick,acted}=duoHold
    closeDuoWheel()
-   if(!acted&&pick!==Number(!!daily.life.second)&&!boarding&&!street.heat&&!ride&&!mall.active&&!homeZone(p.x,p.z)&&!clubZone(p.x,p.z))daily.switchHero(pick===1)
+   if(!acted&&pick!==(daily.life.hero??0)&&!boarding&&!street.heat&&!ride&&!mall.active&&!homeZone(p.x,p.z)&&!clubZone(p.x,p.z))daily.switchHero(pick)
   }
  })
  addEventListener('mousedown',e=>{if(mobile)return;if(mode==='hud'&&street.id>=0){if(e.button===2&&!document.pointerLockElement&&native)$('world').requestPointerLock?.()?.catch(()=>{});if(e.button===2)street.aim=true;if(e.button===0)street.tap=street.shoot=true}
@@ -818,14 +850,15 @@ function frame(dt){
  if(mode==='range'){duo?.rangeStep(dt,park.targets,park.state,daily.life);park.frame(dt,keys);return}
  if(mode==='hud'||mode==='menu'){
  const simDt=duoHold?.opened&&mode==='hud'?dt*.22:dt
- t+=simDt;updateCity(t,p,clock/60,simDt)
+ t+=simDt;updateCity(t,p,clock/60,simDt,mode==='menu')
  crowd(p,t,simDt,clock)
- if(mode==='menu'){intro(simDt);climate(userTime??1040,t,simDt,false)}
+ if(mode==='menu'){intro(simDt);climate(userTime??1070,t,simDt,false)}
  else{
  simTime+=simDt;clock=(clock+simDt*[0,.65,2.15,9.8][prefs.clockSpeed])%1440
  daily.tick(simDt);updatePlayer(simDt);mallStep(p,t,simDt);sceneFrame(simDt);follow(dt);camera.updateMatrixWorld()
- duo?.step(simDt,t,p,ride,face,free&&!cityMode(),mall.active,homeZone(p.x,p.z),inClub,mall.floor,daily.life)
- street.duoPos=free&&(duo?.active||duo?.arriving)?duo.state.pos:null
+ radioCtrl?.tick(simDt,!!ride&&!ride.passenger,mode!=='hud')
+ duo?.step(simDt,t,p,ride,face,!cityMode(),mall.active,homeZone(p.x,p.z),inClub,mall.floor,daily.life)
+ street.duoPos=!cityMode()&&(duo?.active||duo?.arriving)?duo.state.pos:null
  ops.step(p,ride,t,simDt,heading,pitch,walkSpeed)
  extras.visible=!!daily.life.decor;climate(clock,t,simDt,homeZone(p.x,p.z)||inClub||mall.active||Math.abs(p.x)<4&&p.z< -31&&p.z> -48)
  }
@@ -857,6 +890,7 @@ function playSplash(){
 async function boot(){
  await document.fonts.ready
  sfx=createAudio(()=>prefs)
+ radioCtrl=createRadio({sfx,getPrefs:()=>prefs,toast})
  city();garage();initRoute();quality(mobile?.68:[.7,1,1.25][prefs.quality])
  person=await character();movie=director();chapter=movie.state;movie.place(-1,0);wheel();park=studio(person,sound,impactSound);ops=setupStreets(person,sound,impactSound,toast,lost);duo=createDuo({person,sfx,toast,read:()=>({free,ride})});climate=weather();updateWallet();controls();p.set(155,0,194)
  $('startText').textContent=save.stage?'DEVAM ET':'OYUNA BAŞLA'
@@ -868,7 +902,7 @@ async function boot(){
  (k,down)=>{let o=mode==='range'?park.state:street;if(k==='aim')o.aim=down;else{o.shoot=down;if(down)o.tap=true}},
  i=>{choice=i;highlight(choice);select()})
  function loop(now){let dt=clamp((now-last)/1000,.0001,.065);last=now;frame(dt);requestAnimationFrame(loop)}
- if(DEBUG)window.test={rural,daily,duo,sfx,get pin(){return pin},get heroSwitch(){return heroSwitch},openDuoWheel,closeDuoWheel,traffic,service,call,street,ops,mall,wallet,prefs,ambience,movie,park,p,rides,person,keys,step(dt,n){for(let i=0;i<n;i++)updatePlayer(dt)},frame,teleport(x,z,yaw=0){cancelSwitch();p.set(x,0,z);heading=yaw;velocity.setScalar(0);cut=0},get status(){return {mode,stage,ride:ride?.name,seat,x:p.x,z:p.z,heading,face,speed:ride?.speed}},setStage(n){stage=n;sync()}}
+ if(DEBUG)window.test={rural,daily,duo,sfx,radioCtrl,touchState,get pin(){return pin},get heroSwitch(){return heroSwitch},openDuoWheel,closeDuoWheel,traffic,service,call,street,ops,mall,wallet,prefs,ambience,movie,park,p,rides,person,keys,step(dt,n){for(let i=0;i<n;i++)updatePlayer(dt)},frame,teleport(x,z,yaw=0){cancelSwitch();p.set(x,0,z);heading=yaw;velocity.setScalar(0);cut=0},get status(){return {mode,stage,ride:ride?.name,seat,x:p.x,z:p.z,heading,face,speed:ride?.speed}},setStage(n){stage=n;sync()}}
  requestAnimationFrame(loop)
 }
 boot().catch(e=>{$('load').textContent='Yükleme hatası • '+e.message;console.error(e)})

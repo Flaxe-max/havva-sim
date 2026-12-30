@@ -4,6 +4,8 @@ Windows/
 *.zip
 HavvaSimulator.html
 ios/HavvaSimulator/HavvaSimulator.html
+/*.glb
+/*.mp3
 Meshy_AI_*.glb
 qa/*.jpg
 qa/*.log

@@ -1,23 +1,23 @@
-# Havva Simulator 2.0 • Polatlı
+# Havva Simulator 3.0 • Polatlı
 
 Windows 10/11 x64 için paketi tamamen çıkar ve HavvaSimulator.exe dosyasını aç. Uygulama WebView2 Runtime kullanır. DLL dosyaları ve game klasörü aynı dizinde kalmalı. F11 ile tam ekran ve pencere arasında geçiş yap. Kayıtlar bu bilgisayarda, kullanıcı profiline bağlıdır. EXE ve HTML sürümleri ayrı kayıt tutar.
 
 Alternatif olarak HavvaSimulator.html dosyasını Chrome veya Edge ile aç. WebGL 2 ve donanım hızlandırması önerilir. Dosyada karakter, animasyonlar, grafik kodu ve yazı tipleri gömülü. Oyun çevrimdışı çalışır.
 
-## 2.0 kontrol rehberi
+## 3.0 yenilikler ve kontrol rehberi
 
-Serbest Dolaşım sırasında **C** (veya **Alt**) tuşuna basılı tutarak GTA 6 tarzı karakter seçicisini aç (kısa basış doğrudan diğer karaktere geçer; dokunmatik ekranda **⇄** düğmesini kullan). Açılan panelde Havva ve İkbal'in portre kartları, bağ ölçeri, **BULUŞ (E)** ve **DURUM SOR (Q)** seçenekleri bulunur:
-
-- **Karakter geçişi**: Havva ve İkbal kendilerine özgü 3B modellere, animasyonlara ve avantajlara sahiptir. Uzaktayken kamera üç aşamalı havadan süzülüşle, yan yanayken akıcı omuz geçişiyle diğer karaktere geçer.
-- **Buluşma (Meet Up)**: Diğer karakter anında ışınlanmaz; kendi aracıyla Polatlı caddelerinden yanına kadar sürerek gelir, kapıyı açıp iner ve sana katılır. Birlikte yürüyebilir, aynı araca veya motosiklete binebilir, yemek yiyebilir, NEON 06'da eğlenebilir, Plato 06 poligonunda yan yana ateş edebilir ve sokak/polis çatışmalarında omuz omuza savaşabilirsin.
-- **Durum Sor (Check In)**: Diğer karakterin o an Polatlı'da nerede olduğunu ve ne yaptığını sorup bağ puanı kazanırsın.
-- **Şehir ve ses**: Polatlı caddeleri trafik lambaları, EGO durakları, simit/gazete büfeleri, panolar, park edilmiş araçlar, kafe oturma alanları ve 3B konum işaretleriyle zenginleştirildi; silah, motor, lastik kayması, kapı, korna, adım ve çift tonlu polis sireni sesleri yenilendi.
+- **Üç ana karakter (Havva, İkbal, Mert)**: Her birinin kendine özgü 3B modeli, animasyonları, harita konumu ve özel yeteneği vardır. **Mert** Sanayi merkezli illegal uzman olarak kaçak işlerde +%25 ek gelir, hızlı polis soğuması ve ek tanık süresi kazandırır.
+- **Canlı 3B sinematik ana menü**: Ana menüde Havva, İkbal ve Mert canlı 3B şehir sahnesinde araçlarının başında yer alır.
+- **Birleştirilmiş Hikâye & Açık Dünya**: `OYUNA BAŞLA` ile hikâye görevleri ve tüm açık dünya mekanikleri tek akışta birleşir; karakter değiştirebilir, `BULUŞ (MEET UP)` ile ekibi çağırabilir, Mert'in illegal görevlerini (`Kaçak Sevkiyat`, `Çarşı Kasa İşi`, `Lüks Oto Çekimi`) ve üç karakterin birlikte girdiği **Polatlı Büyük Baskın** ortak görevini oynayabilirsin.
+- **GTA 6 tarzı üçlü karakter seçici**: **C** (veya **Alt**) tuşuna basılı tutarak (dokunmatik ekranda **⇄**) Havva, İkbal ve Mert portrelerini aç; **BULUŞ [E]** ile seçili karakteri arabayla yanına çağır (üçüncü karakteri de çağırıp üçlü ekip kurabilirsin), **DURUM SOR [Q]** ile durumunu öğren.
+- **Gerçek çok kanallı araç radyosu (`V`)**: Araçtayken **V** tuşuna (mobilde **RADYO** düğmesine) basarak gömülü **ÖZEL MÜZİK** parçaları (**Sıfırbir — Gaza Getiren Müziği** ve **The Weeknd ft. Daft Punk - Starboy**) ile 4 FM istasyonu (`OVA FM 98.4`, `NEON 06 FM`, `BOZKIR TRAP 104.2`, `POLATLI POP 91.8`) arasında geçiş yap. İstediğin ek `.mp3/.m4a/.ogg/.wav` dosyalarını `assets/radio/` klasörüne ekleyerek derlemeye gömebilir veya oyun içi `L → Radyo & Müzik` menüsünden anlık seçip ekleyebilirsin.
+- **Mobil iOS Native iyileştirmeleri**: Uzun basmada kopyala/yapıştır metin seçim menüsü tamamen kapatıldı; analog dokunmatik kumanda doğrudan çoklu dokunma takibiyle sıfır takılma verecek şekilde yeniden yazıldı.
 
 Çatı Katı'nı aldıktan sonra E ile Daireye gir seçeneğini kullan. Güney bulvarındaki NEON 06 Gece Kulübü gezilebilir; bar, dans pisti, gece DJ sahnesi ve arka oda Polatlı Ağı masası barındırır. L → Konumlar → Gölet ile iskeleyi işaretle. E ile deniz motosikletine bin, hareket tuşlarıyla sür ve yine E ile dön. L → İş panosu → Son Çekim ayrı bir film seti görevidir.
 
 Polis takibi bir, üç ve beş görevliye kadar yükselir. Üç yıldızda helikopter ve barikatlar gelir. Suç işlenen araçlar plaka ve modelden aranır; Son Durak veya Gizli Garaj'da plaka değiştirebilir veya gizleyebilirsin. Görüş dışındayken çöp konteynerlerinde E ile saklanabilir veya L ile kıyafet değiştirerek aranma seviyesini düşürebilirsin. Güvenli bölgelerin dışındaki olaylarda yakındaki yayalar tanık olup 155'i arayabilir; süre bitmeden E ile ikna edebilir veya korkutabilirsin. Okul, AVM, kulüp ve ev güvenli bölgelerdir.
 
-Dokunmatik cihazlarda yatay ekran kullan. Sol çubuk hareket ve yön, sağdaki boş alan kamera içindir. Çark düğmesine, sonra istediğin dilime dokun. İş menüsü L, Harita M, Tel T işlevini görür. Sağ üstteki duraklatma düğmesi menülerden geri döner. Bu sürümde Android veya iOS uygulaması yoktur.
+Dokunmatik cihazlarda yatay ekran kullan. Sol çubuk hareket ve yön, sağdaki boş alan kamera içindir. Çark düğmesine, sonra istediğin dilime dokun. İş menüsü L, Harita M, Tel T işlevini görür. Sağ üstteki duraklatma düğmesi menülerden geri döner. Yerel iOS IPA derlemesi `ios/` projesi, `codemagic.yaml` ve GitHub Actions iş akışıyla hazırlanır.
 
 ## Şehir hayatı
 
