@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+const isMob=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
 const N=256, heights=new Float32Array(N*N)
 let rng=746
 function random(){rng=(rng*16807)%2147483647;return rng/2147483647}
@@ -35,7 +36,15 @@ export function coated(color){
 export const settings={fx:true,blur:true,mirrors:true}
 const mirrors=[]
 export function fountain(scene,x,z){
- let m=new Reflector(new T.CircleGeometry(5.24,80),{color:0x72b2be,textureWidth:512,textureHeight:512,multisample:0,clipBias:.002})
+ if(isMob){
+  // Mobile-friendly glistening animated water pool (avoids costly second full-scene Reflector pass!)
+  const mat=new T.MeshStandardMaterial({color:0x4b99ab,roughness:.12,metalness:.55,envMapIntensity:1.4,emissive:0x103542,emissiveIntensity:.35})
+  const m=new T.Mesh(new T.CircleGeometry(5.24,40),mat)
+  m.rotation.x=-Math.PI/2;m.position.set(x,1.002,z);m.material.uniforms={time:{value:0}}
+  scene.add(m);return
+ }
+ let m=new T.CircleGeometry(5.24,80)
+ m=new Reflector(m,{color:0x72b2be,textureWidth:512,textureHeight:512,multisample:0,clipBias:.002})
  m.rotation.x=-Math.PI/2;m.position.set(x,1.002,z)
  m.material.fragmentShader=m.material.fragmentShader.replace('texture2DProj( tDiffuse, vUv )','texture2DProj(tDiffuse,vUv+vec4(.002*sin(gl_FragCoord.y*.53+time*2.0),.001*cos(gl_FragCoord.x*.36+time),0.,0.)*vUv.w)').replace('uniform vec3 color;','uniform vec3 color; uniform float time;')
  m.material.uniforms.time={value:0}
@@ -45,8 +54,14 @@ export function film(renderer,scene,camera){
  const env=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer)
  scene.environment=pmrem.fromScene(env,.035).texture;scene.environmentIntensity=.56;pmrem.dispose();env.dispose()
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08
+ if(isMob){
+  // Direct forward render on mobile: skips HalfFloat 2x MSAA FBO & 33-tap SSAO pass that causes iOS WKWebView crashes!
+  return function render(world=scene){
+   renderer.render(world,camera)
+  }
+ }
  const hdr=renderer.extensions.has('EXT_color_buffer_float')
- const target=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples:hdr?Math.min(renderer.capabilities.maxSamples,2):0})
+ const target=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples:0})
  const screen=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const matrix=new T.Matrix4(),prev=new T.Matrix4(),inv=new T.Matrix4(),size=new T.Vector2()
  const un={night:{value:0},dusk:{value:0},tex:{value:target.texture},depthTex:{value:target.depthTexture},noiseMap:{value:grain},inverseVP:{value:inv},lastVP:{value:prev},eyePos:{value:camera.position},res:{value:size},time:{value:0},blur:{value:0},dust:{value:0}}

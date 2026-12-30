@@ -163,6 +163,56 @@ const pw=require('playwright-core'),assert=require('node:assert/strict')
   })
   console.log('V10 PERF (swiftshader 3-star + shooting): avg='+perf.avg+'ms max='+perf.max+'ms')
   assert.deepEqual(errors,[])
-  console.log('PASS v10')
+  console.log('PASS v10 desktop')
  }finally{await b.close()}
+
+ // 6. Mobile WebGL Stability, Sustained Gameplay & Explosion/Gunfire Frame-Time Test
+ const b2=await pw.chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+ try{
+  const mp=await b2.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2,offline:true})
+  const mErrors=[]
+  mp.on('pageerror',e=>{mErrors.push(e.message);console.error('MOBILE PAGEERROR:',e.message)})
+  mp.on('console',m=>{if(m.type()==='error'){mErrors.push(m.text());console.error('MOBILE CONSOLE ERR:',m.text())}})
+  await mp.goto(require('url').pathToFileURL(require('path').resolve('qa/test.html')).href)
+  await mp.waitForFunction(()=>window.test,{timeout:20000})
+  await mp.tap('#freeBtn')
+  await mp.waitForSelector('#joystick')
+  // Wait 1.5s, equip gun & grenade, fire burst + explode grenade, run continuously for 5.5s to ensure ZERO black screen / freeze!
+  await mp.evaluate(()=>{
+   test.teleport(40,120,0)
+   test.ops.equip(1)
+  })
+  await mp.waitForTimeout(1500)
+  const mPerf=await mp.evaluate(()=>{
+   const ts=[]
+   for(let i=0;i<24;i++){
+    if(i===0||i===4||i===8)test.street.tap=true
+    const t0=performance.now()
+    test.frame(.04)
+    ts.push(performance.now()-t0)
+   }
+   test.ops.equip(3);test.street.tap=true;test.frame(.04)
+   for(let i=0;i<32;i++){
+    const t0=performance.now()
+    test.frame(.045)
+    ts.push(performance.now()-t0)
+   }
+   const canvasEl=document.getElementById('world')
+   const gl=canvasEl.getContext('webgl2')||canvasEl.getContext('webgl')
+   const avg=ts.reduce((a,b)=>a+b,0)/ts.length
+   const max=Math.max(...ts)
+   return {lost:gl?gl.isContextLost():true,w:canvasEl.width,h:canvasEl.height,avg:Math.round(avg*10)/10,max:Math.round(max*10)/10}
+  })
+  await mp.waitForTimeout(4200)
+  const aliveAfter6s=await mp.evaluate(()=>{
+   const gl=document.getElementById('world').getContext('webgl2')
+   return {mode:test.status.mode,lost:gl?gl.isContextLost():true,hp:test.street.health}
+  })
+  console.log('V10 MOBILE PERF (direct forward render + no 25 PointLights): avg='+mPerf.avg+'ms max='+mPerf.max+'ms buf='+mPerf.w+'x'+mPerf.h)
+  assert.equal(mPerf.lost,false,'Mobile WebGL context must not be lost during gunfire/explosion')
+  assert.equal(aliveAfter6s.lost,false,'Mobile WebGL context must stay alive after 6+ seconds')
+  assert.equal(aliveAfter6s.mode,'hud')
+  assert.deepEqual(mErrors,[])
+  console.log('PASS v10')
+ }finally{await b2.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

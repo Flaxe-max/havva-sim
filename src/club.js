@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {scene,group,part,box,post,PI,label} from './scene'
+import {scene,group,part,box,post,PI,label,canvas} from './scene'
 import {walker,people} from './people'
 import {LANDMARKS} from './polatli-data'
 
 const CX=LANDMARKS.kulup.x,CZ=LANDMARKS.kulup.z
 export const clubZone=(x,z)=>Math.abs(x-CX)<11.8&&Math.abs(z-CZ)<4.8
 export const dumpsters=[]
-const clubLights=[],clubTiles=[],dancers=[]
+const clubGlow=[],clubTiles=[],dancers=[]
 
 export function nightclub(wall,block,footprints){
  const cx=CX,cz=CZ,frontZ=cz+4.8,backZ=cz-4.8
@@ -50,9 +50,10 @@ export function nightclub(wall,block,footprints){
  label('AĞ MASASI',cx+8.82,2.2,cz+1.4,1.8,.38,'#0d1c2b','#79f7df',-PI/2,102)
  for(let s of [-1,1])part(scene,cx+s*5.5,3.85,cz,8,.08,.16,neonMat(s>0?cyan:magenta))
  part(scene,cx,3.85,cz,6,.08,.16,neonMat(gold))
+ const neonFloorTex=canvas(96,96,c=>{const g=c.createRadialGradient(48,48,2,48,48,48);g.addColorStop(0,'rgba(255,255,255,0.65)');g.addColorStop(.5,'rgba(255,255,255,0.18)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,96,96)})
  for(let [x,c] of [[cx-5,magenta],[cx+5,cyan],[cx,gold]]){
-  const l=new T.PointLight(c,0,19,1.35)
-  l.position.set(x,3.35,cz);scene.add(l);clubLights.push({l,base:c})
+  const mat=new T.MeshBasicMaterial({map:neonFloorTex,color:c,transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending})
+  const pool=new T.Mesh(new T.PlaneGeometry(11,8),mat);pool.rotation.x=-PI/2;pool.position.set(x,.065,cz);scene.add(pool);clubGlow.push(mat)
  }
  for(let [dx,dz,q] of [[-2.4,-.6,0],[2.2,.2,2.1],[0,-2.0,4.2]]){
   walker(cx+dx,cz+dz,0,0,'club')
@@ -90,9 +91,8 @@ export function nearHideout(p){
 export function clubStep(t,dt,p){
  const inClub=clubZone(p.x,p.z)
  const nearClub=Math.hypot(p.x-CX,p.z-CZ)<26
- for(let i=0;i<clubLights.length;i++){
-  const o=clubLights[i]
-  o.l.intensity=inClub?38+16*Math.sin(t*(4.2+i*1.3)+i*2):nearClub?10:0
+ for(let i=0;i<clubGlow.length;i++){
+  clubGlow[i].opacity=inClub?.45+.2*Math.sin(t*(4.2+i*1.3)+i*2):nearClub?.18:0
  }
  if(inClub||nearClub){
   for(const tile of clubTiles){

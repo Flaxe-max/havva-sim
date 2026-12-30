@@ -1,11 +1,12 @@
 // Pooled AAA GPU Soft Volumetric Explosion, Smoke, Fire, Spark, Grenade & Molotov Physics Engine
+// ZERO extra PointLights -> ZERO Three.js PBR shader recompiles/stalls during gunfire or blasts on mobile!
 import * as T from 'three'
-import {scene,canvas,part,group,PI,clamp} from './scene'
+import {scene,canvas,group,PI,clamp} from './scene'
 import {hits} from './city'
 
 const puffs=[],sparks=[],blasts=[],throwables=[],fireZones=[]
 const sparkGeo=new T.BoxGeometry(.08,.08,.34)
-const ringGeo=new T.RingGeometry(.45,1.0,32)
+const ringGeo=new T.RingGeometry(.45,1.0,28)
 
 const softTex=canvas(128,128,c=>{
  const g=c.createRadialGradient(64,64,4,64,64,64)
@@ -31,7 +32,7 @@ const fireRingTex=canvas(128,128,c=>{
 })
 const scorchGeo=new T.PlaneGeometry(1,1)
 
-for(let i=0;i<96;i++){
+for(let i=0;i<64;i++){
  const additive=i%3===0
  const m=new T.Sprite(new T.SpriteMaterial({
   map:softTex,color:0xffffff,transparent:true,opacity:0,depthWrite:false,
@@ -40,20 +41,20 @@ for(let i=0;i<96;i++){
  m.visible=false;scene.add(m)
  puffs.push({m,life:0,max:1,vx:0,vy:0,vz:0,s0:.6,s1:3.5,op:.8})
 }
-for(let i=0;i<48;i++){
+for(let i=0;i<36;i++){
  const m=new T.Mesh(sparkGeo,new T.MeshBasicMaterial({color:0xffd86b,transparent:true,opacity:0,depthWrite:false}))
  m.visible=false;scene.add(m)
  sparks.push({m,life:0,max:.5,vx:0,vy:0,vz:0,grav:12})
 }
 for(let i=0;i<6;i++){
- const light=new T.PointLight(0xff7d29,0,34,1.4)
  const core=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xffdf80,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}))
  const ring=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:0xffa43c,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}))
  const scorch=new T.Mesh(scorchGeo,new T.MeshBasicMaterial({map:scorchTex,transparent:true,opacity:0,depthWrite:false}))
- ring.rotation.x=-PI/2;scorch.rotation.x=-PI/2
- core.visible=ring.visible=scorch.visible=false
- scene.add(light,core,ring,scorch)
- blasts.push({light,core,ring,scorch,life:0,max:.8,scorchLife:0,scale:1})
+ const flashGlow=new T.Mesh(scorchGeo,new T.MeshBasicMaterial({map:fireRingTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}))
+ ring.rotation.x=-PI/2;scorch.rotation.x=-PI/2;flashGlow.rotation.x=-PI/2
+ core.visible=ring.visible=scorch.visible=flashGlow.visible=false
+ scene.add(core,ring,scorch,flashGlow)
+ blasts.push({core,ring,scorch,flashGlow,life:0,max:.8,scorchLife:0,scale:1})
 }
 for(let i=0;i<6;i++){
  const root=group(scene)
@@ -65,9 +66,18 @@ for(let i=0;i<6;i++){
 for(let i=0;i<5;i++){
  const mat=new T.MeshBasicMaterial({map:fireRingTex,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending})
  const mesh=new T.Mesh(scorchGeo,mat);mesh.rotation.x=-PI/2;mesh.visible=false
- const light=new T.PointLight(0xff6b1c,0,16,1.6)
- scene.add(mesh,light)
- fireZones.push({mesh,mat,light,x:0,z:0,life:0,max:8.5,rad:3.6,vfxCd:0,dmgCd:0,onTick:null})
+ scene.add(mesh)
+ fireZones.push({mesh,mat,x:0,z:0,life:0,max:8.5,rad:3.6,vfxCd:0,dmgCd:0,onTick:null})
+}
+
+export function warmVfxShaders(fn){
+ const restore=[]
+ const showOne=o=>{if(o&&!o.visible){restore.push(o);o.visible=true}}
+ showOne(puffs[0]?.m);showOne(puffs[2]?.m);showOne(sparks[0]?.m)
+ showOne(blasts[0]?.core);showOne(blasts[0]?.ring);showOne(blasts[0]?.scorch);showOne(blasts[0]?.flashGlow)
+ showOne(throwables[0]?.root);showOne(fireZones[0]?.mesh)
+ fn()
+ for(const o of restore)o.visible=false
 }
 
 let pIdx=0,sIdx=0,bIdx=0,tIdx=0,fIdx=0
@@ -91,24 +101,24 @@ export function spawnSpark(x,y,z,col=0xffd268,count=5,speed=5.5){
 export function triggerExplosion(x,y,z,scale=1,sfx=null){
  const b=blasts[bIdx++%blasts.length]
  b.life=b.max=.78;b.scorchLife=14;b.scale=scale
- b.light.position.set(x,y+1.6*scale,z);b.light.intensity=56*scale
  b.core.position.set(x,y+.8*scale,z);b.core.scale.setScalar(2.4*scale);b.core.visible=true;b.core.material.opacity=1
  b.ring.position.set(x,Math.max(.09,y-.2),z);b.ring.scale.setScalar(.7*scale);b.ring.visible=true;b.ring.material.opacity=.82
  b.scorch.position.set(x,.065,z);b.scorch.scale.setScalar(6.2*scale);b.scorch.visible=true;b.scorch.material.opacity=.85
+ b.flashGlow.position.set(x,.09,z);b.flashGlow.scale.setScalar(9.5*scale);b.flashGlow.visible=true;b.flashGlow.material.opacity=.92
 
  const fireCols=[0xfff0aa,0xff962b,0xff4d18,0x24201e,0x36322f]
- for(let i=0;i<22;i++){
-  const a=Math.random()*PI*2,r=(.3+Math.random()*1.5)*scale,fire=i<12
+ for(let i=0;i<16;i++){
+  const a=Math.random()*PI*2,r=(.3+Math.random()*1.5)*scale,fire=i<9
   emitPuff(
    x+Math.cos(a)*r,y+.35+Math.random()*1.1*scale,z+Math.sin(a)*r,
    Math.cos(a)*(1.4+Math.random()*3.0)*scale,(fire?2.6:3.8)+Math.random()*4.4*scale,Math.sin(a)*(1.4+Math.random()*3.0)*scale,
-   fireCols[fire?i%3:3+(i%2)],1.4*scale,(fire?4.8:6.6)*scale,fire?.7+Math.random()*.45:1.6+Math.random()*.9,fire?.88:.72
+   fireCols[fire?i%3:3+(i%2)],1.4*scale,(fire?4.8:6.6)*scale,fire?.7+Math.random()*.45:1.5+Math.random()*.8,fire?.88:.72
   )
  }
- for(let i=0;i<16;i++){
+ for(let i=0;i<12;i++){
   const s=sparks[sIdx++%sparks.length]
   const a=Math.random()*PI*2,sp=(4.8+Math.random()*9.5)*scale
-  s.life=s.max=.58+Math.random()*.55;s.grav=14
+  s.life=s.max=.55+Math.random()*.5;s.grav=14
   s.vx=Math.cos(a)*sp;s.vy=(4.8+Math.random()*7.8)*scale;s.vz=Math.sin(a)*sp
   s.m.position.set(x,y+.5,z);s.m.material.color.setHex(i%3?0xff9c38:0x363230);s.m.material.opacity=1;s.m.visible=true
  }
@@ -118,9 +128,8 @@ export function triggerExplosion(x,y,z,scale=1,sfx=null){
 export function spawnFirePool(x,z,sfx=null,onTick=null){
  const f=fireZones[fIdx++%fireZones.length]
  f.x=x;f.z=z;f.life=f.max=8.5;f.vfxCd=0;f.dmgCd=0;f.onTick=onTick
- f.mesh.position.set(x,.075,z);f.mesh.scale.setScalar(f.rad*2.2);f.mesh.visible=true;f.mat.opacity=.92
- f.light.position.set(x,1.2,z);f.light.intensity=18
- for(let i=0;i<14;i++){
+ f.mesh.position.set(x,.075,z);f.mesh.scale.setScalar(f.rad*2.3);f.mesh.visible=true;f.mat.opacity=.92
+ for(let i=0;i<10;i++){
   const a=Math.random()*PI*2,r=Math.random()*2.2
   emitPuff(x+Math.cos(a)*r,.45,z+Math.sin(a)*r,(Math.random()-.5)*1.8,2.2+Math.random()*2.8,(Math.random()-.5)*1.8,i%3?0xff7a1e:0xffcc55,.9,2.8,.85,.85)
  }
@@ -190,13 +199,12 @@ export function stepVfx(dt,vehicles,playerHeli,policeHeli){
  for(const f of fireZones){
   if(f.life<=0)continue
   f.life-=dt
-  if(f.life<=0){f.mesh.visible=false;f.light.intensity=0;continue}
+  if(f.life<=0){f.mesh.visible=false;continue}
   const fade=clamp(f.life/1.8,0,1)
   f.mat.opacity=.72*fade*(.85+.15*Math.sin(f.life*18))
-  f.light.intensity=16*fade*(.8+.2*Math.sin(f.life*23))
   f.vfxCd-=dt
   if(f.vfxCd<=0){
-   f.vfxCd=.095
+   f.vfxCd=.11
    const a=Math.random()*PI*2,r=Math.random()*2.3
    emitPuff(f.x+Math.cos(a)*r,.28,f.z+Math.sin(a)*r,(Math.random()-.5)*.9,1.8+Math.random()*1.6,(Math.random()-.5)*.9,Math.random()<.65?0xff6c1a:0x2b2724,.65,1.9,.62,.78*fade)
   }
@@ -213,9 +221,9 @@ export function stepVfx(dt,vehicles,playerHeli,policeHeli){
   }
   if(b.life<=0)continue
   b.life-=dt
-  if(b.life<=0){b.light.intensity=0;b.core.visible=b.ring.visible=false;continue}
+  if(b.life<=0){b.core.visible=b.ring.visible=b.flashGlow.visible=false;continue}
   const f=1-b.life/b.max
-  b.light.intensity=Math.max(0,(1-f)*(1-f)*58*b.scale)
+  b.flashGlow.material.opacity=Math.max(0,(1-f)*(1-f)*.92)
   b.core.scale.setScalar((2.2+f*7.5)*b.scale);b.core.material.opacity=Math.max(0,(1-f*1.4))
   b.ring.scale.setScalar((.8+f*10.5)*b.scale);b.ring.material.opacity=Math.max(0,(1-f)*.72)
  }

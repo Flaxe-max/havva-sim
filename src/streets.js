@@ -5,12 +5,12 @@ import {clubZone} from './club'
 import {response} from './response'
 import {officers} from './patrol'
 import * as T from 'three'
-import {V,PI,scene,camera,part,group,mix,clamp,canvas} from './scene'
+import {V,PI,scene,camera,part,group,mix,clamp,canvas,isMobile} from './scene'
 import {people,walker,npcEvent,visibleNpcs} from './people'
 import {hits} from './city'
 import {signals} from './cityprops'
 import {rides,traffic,parked,vehicle,animateVehicle} from './vehicles'
-import {triggerExplosion,spawnSpark,spawnThrowable} from './fx'
+import {triggerExplosion,spawnSpark,spawnThrowable,warmVfxShaders} from './fx'
 import {path,roadAdj} from './nav'
 import {kit,prop} from './studio'
 import {prefs,ambience} from './weather'
@@ -170,15 +170,20 @@ export function setupStreets(person,sound,noise,toast,penalty,sfx=null,onVehicle
 
  const cruiserLabel=canvas(384,96,c=>{c.fillStyle='#103f94';c.fillRect(0,0,384,96);c.fillStyle='white';c.font='bold 77px Segoe UI';c.fillText('POLİS',76,79)})
  const cruiserLabelMat=new T.MeshBasicMaterial({map:cruiserLabel})
+ const sirenGlowTex=canvas(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)})
  function cruiser(){
   const car=vehicle(false,0,0,0,0xe1e3e9,true);traffic.pop();car.root.visible=false;car.name='Polis aracı';car.police=true
   const blue=new T.MeshBasicMaterial({color:0x2b6cff}),red=new T.MeshBasicMaterial({color:0xff1d33})
+  const bHaloMat=new T.SpriteMaterial({map:sirenGlowTex,color:0x2b6cff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending})
+  const rHaloMat=new T.SpriteMaterial({map:sirenGlowTex,color:0xff1d33,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending})
   part(car.body,0,1.63,0,1.08,.06,.26,0x212834)
   for(let s of [-1,1]){
    part(car.body,s*.26,1.71,0,.49,.122,.226,s>0?blue:red)
+   const sp=new T.Sprite(s>0?bHaloMat:rHaloMat);sp.scale.set(1.5,1.5,1);sp.position.set(s*.28,1.76,0);car.body.add(sp)
    let m=new T.Mesh(new T.PlaneGeometry(1.83,.31),cruiserLabelMat);m.rotation.y=s*PI*.5;m.position.set(.992*s,.64,0);car.body.add(m)
   }
-  const siren=new T.PointLight(0x235af4,0,8);car.body.add(siren);siren.position.y=1.86
+  // Additive roof strobe halo instead of per-cruiser PointLight (eliminates 5 extra dynamic lights from all PBR shaders!)
+  const siren={_i:0,color:{set(){}},get intensity(){return this._i},set intensity(v){this._i=v;const p=v>1;bHaloMat.opacity=p?(blue.color.b>.6?.75:.1):0;rHaloMat.opacity=p?(red.color.r>.6?.75:.1):0}}
   car.lightbar={siren,red,blue}
   return {car,siren,red,blue}
  }
@@ -345,8 +350,9 @@ export function setupStreets(person,sound,noise,toast,penalty,sfx=null,onVehicle
   return false
  }
 
- const flare=new T.PointLight(0xffaf68,0,4);scene.add(flare)
- const flash=part(scene,0,0,0,.063,.087,.082,new T.MeshBasicMaterial({color:0xffdea6}));flash.visible=false
+ const flare=isMobile?{intensity:0,position:new V()}:new T.PointLight(0xffaf68,0,4)
+ if(!isMobile)scene.add(flare)
+ const flash=part(scene,0,0,0,.09,.12,.11,new T.MeshBasicMaterial({color:0xffdea6}));flash.visible=false
  // Rivals placed around real Polatlı Sanayi & industrial backstreets
  const SN=LANDMARKS.sanayi,KL=LANDMARKS.kulup
  for(let [x,z] of [[SN.x-10,SN.z+12],[SN.x+10,SN.z+16],[SN.x-18,SN.z+22],[SN.x+24,SN.z+4],[KL.x-18,KL.z-12],[KL.x+18,KL.z-12]]){
@@ -356,8 +362,8 @@ export function setupStreets(person,sound,noise,toast,penalty,sfx=null,onVehicle
   npc.badge=badge;npc.hp=2;rivals.push(npc)
  }
  const line=new T.Line(new T.BufferGeometry().setFromPoints([new V(),new V()]),new T.LineBasicMaterial({color:0xffdf92,transparent:true,opacity:.85}));line.visible=false;line.frustumCulled=false;scene.add(line)
- const headLamp=new T.SpotLight(0xffefc4,0,34,.55,.6,1.4)
- scene.add(headLamp,headLamp.target)
+ const headLamp=isMobile?{intensity:0,position:new V(),target:{position:new V()}}:new T.SpotLight(0xffefc4,0,34,.55,.6,1.4)
+ if(!isMobile)scene.add(headLamp,headLamp.target)
  let chase=0,route=[],caught=0,panic=0,hit=0,contact=0,apbPatrol=0,retireMain=0,lastStepT=0
  let lastWantedKey='',lastSightText='',lastAmmoHtml='',lastHpW=-1
 
@@ -378,8 +384,17 @@ export function setupStreets(person,sound,noise,toast,penalty,sfx=null,onVehicle
  }
  state.damagePlayer=damagePlayer
 
- function prewarm(){
+ function prewarm(compileFn){
   patrol.prewarm();support.prewarm()
+  if(compileFn){
+   const restore=[]
+   const show=o=>{if(o&&!o.visible){restore.push(o);o.visible=true}}
+   show(flash);show(line);show(car.root);show(witnessMark)
+   for(const m of models)show(m.g)
+   patrol.warmVis?.(show)
+   support.warmUp(()=>warmVfxShaders(compileFn))
+   for(const o of restore)o.visible=false
+  }
  }
 
  function retire(){

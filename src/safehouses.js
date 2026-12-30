@@ -39,7 +39,8 @@ export const SAFEHOUSES=[
  }
 ]
 
-const interiorGroups=[],interiorLights=[]
+const interiorGroups=[],sharedHomeLight=new T.PointLight(0xffcf88,0,16)
+scene.add(sharedHomeLight)
 
 export function houseZone(h,x,z){
  return Math.abs(x-h.x)<h.w/2-.4 && Math.abs(z-h.z)<h.d/2-.3
@@ -153,18 +154,16 @@ export function buildSafehouses(wall,block,footprints){
    part(scene,x,3.72,z,16,.08,.16,new T.MeshBasicMaterial({color:0xffd864}))
   }
 
-  // Warm interior lighting + decorative books/lamp group
+  // Warm interior decorative bulb (uses 1 shared PointLight instead of 4 extra PBR shaders!)
   const g=group(scene)
-  const l=new T.PointLight(lightCol,0,16)
-  l.position.set(x,3.15,z);g.add(l)
   rounded(g,x,3.5,z,.9,.45,.9,new T.MeshBasicMaterial({color:lightCol}))
-  interiorGroups.push({h,g,l});interiorLights.push(l)
+  interiorGroups.push({h,g,lightCol,x,z})
  }
 }
 
 export function safehouseStep(p){
- for(const o of interiorGroups){
-  const inside=houseZone(o.h,p.x,p.z)
-  o.l.intensity=inside?26:0
- }
+ let active=null
+ for(const o of interiorGroups)if(houseZone(o.h,p.x,p.z)){active=o;break}
+ if(active){sharedHomeLight.position.set(active.x,3.15,active.z);sharedHomeLight.color.setHex(active.lightCol);sharedHomeLight.intensity=24}
+ else sharedHomeLight.intensity=0
 }

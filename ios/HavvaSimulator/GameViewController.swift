@@ -4,7 +4,7 @@ import WebKit
 private final class HavvaSchemeHandler: NSObject, WKURLSchemeHandler {
     private lazy var htmlData: Data = {
         if let url = Bundle.main.url(forResource: "HavvaSimulator", withExtension: "html"),
-           let data = try? Data(contentsOf: url) {
+           let data = try? Data(contentsOf: url, options: .mappedIfSafe) {
             return data
         }
         return Data("<html><body style='background:#050911;color:#ffd547;font-family:-apple-system;display:grid;place-items:center;height:100vh'>HavvaSimulator.html bulunamadi</body></html>".utf8)
@@ -130,6 +130,12 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
         }
         for sub in view.subviews {
             disableSelectionGestures(in: sub)
+        }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if let url = URL(string: "havva://app/index.html") {
+            webView.load(URLRequest(url: url))
         }
     }
 

@@ -4,7 +4,7 @@
 // - Spatial Anti-Clone Diversity (>=14m spacing between same GLB archetype) + subtle outfit color variations!
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {scene,camera,group,shadow,PI,rand,pick} from './scene'
+import {scene,camera,group,shadow,PI,rand,pick,isMobile} from './scene'
 import {LANDMARKS,OSM_SIDEWALKS} from './polatli-data'
 import {isNpcReady,createRiggedInstance} from './npcs3d'
 
@@ -26,9 +26,17 @@ let poolInited=false
 export function initNpcPool(){
  if(poolInited||!isNpcReady())return
  poolInited=true
- for(let i=0;i<12;i++)rigPool.woman.push(createRiggedInstance('woman',false,WOMAN_TINTS[i%WOMAN_TINTS.length]))
- for(let i=0;i<12;i++)rigPool.vendor.push(createRiggedInstance('vendor',false,VENDOR_TINTS[i%VENDOR_TINTS.length]))
+ const nw=isMobile?7:12,nv=isMobile?7:12
+ for(let i=0;i<nw;i++)rigPool.woman.push(createRiggedInstance('woman',false,WOMAN_TINTS[i%WOMAN_TINTS.length]))
+ for(let i=0;i<nv;i++)rigPool.vendor.push(createRiggedInstance('vendor',false,VENDOR_TINTS[i%VENDOR_TINTS.length]))
  for(let i=0;i<4;i++)rigPool.polis.push(createRiggedInstance('polis',false,0xffffff))
+}
+export function warmNpcShaders(fn){
+ const restore=[]
+ const s=o=>{if(o&&!o.visible){restore.push(o);o.visible=true}}
+ s(rigPool.woman[0]?.root);s(rigPool.vendor[0]?.root);s(rigPool.polis[0]?.root)
+ fn()
+ for(const o of restore)o.visible=false
 }
 
 function add(owner,geo,color,x,y,z,w,h,d,angle=0){

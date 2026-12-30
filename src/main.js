@@ -9,7 +9,7 @@ import {createRadio} from './radio'
 import {createHeli} from './helicopter'
 import {createPause} from './pause'
 import {loadNpcModels} from './npcs3d'
-import {initNpcPool} from './people'
+import {initNpcPool,warmNpcShaders,npcEvent} from './people'
 import {cityLife} from './life'
 import {call,transport,fare} from './dispatch'
 import {handset} from './phone'
@@ -17,14 +17,13 @@ import {mall,mallStep,inside,mallHit,atLift,shopNear,spots} from './mall'
 import {closest,colors} from './atlas'
 import {weather,atmosphere,prefs,ambience,climates} from './weather'
 import {safe,street,crowd,setupStreets} from './streets'
-import {npcEvent} from './people'
 import {quality} from './scene'
 import {native,selectable,fullscreen,optionMenu} from './front'
 import {director,stories} from './stories'
 import {kit,wheel,highlight,studio} from './studio'
 import {LANDMARKS,WORLD,ROAD_NODES} from './polatli-data'
 import * as T from 'three'
-import {V,PI,mix,clamp,scene,camera,draw,resize} from './scene'
+import {V,PI,mix,clamp,scene,camera,renderer,draw,resize} from './scene'
 import {city,updateCity,hits,safeSpot,streetAt,stuntRampAt,roofHeightAt} from './city'
 import {garage,character,rides,traffic,parked,animateVehicle} from './vehicles'
 import {stepVfx,triggerExplosion} from './fx'
@@ -1151,7 +1150,7 @@ function frame(dt){
 function finishSplash(startTs){
  return new Promise(resolve=>{
   const el=$('splash')
-  if(!el)return resolve()
+  if(!el||el.hidden)return resolve()
   const elapsed=performance.now()-startTs
   const remain=Math.max(DEBUG?80:350,(DEBUG?160:1750)-elapsed)
   let done=false,t1,t2
@@ -1174,19 +1173,26 @@ function wastedPlayer(reason){
 }
 
 async function boot(){
- // Start FEWARE STUDIOS splash IMMEDIATELY while assets boot silently behind it (ZERO intermediate loading screen!)
+ // Skip duplicate HTML splash on native iOS wrapper since LaunchScreen.storyboard already displays FEWARE STUDIOS!
+ const isNativeApp=location.protocol==='havva:'||!!window.webkit?.messageHandlers
  const splashStart=performance.now()
- const sp=$('splash');if(sp){sp.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('in')))}
+ const sp=$('splash')
+ if(sp){
+  if(isNativeApp){sp.hidden=true}
+  else{sp.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('in')))}
+ }
  if($('load'))$('load').hidden=true
  await document.fonts.ready
  sfx=createAudio(()=>prefs)
  radioCtrl=createRadio({sfx,getPrefs:()=>prefs,toast})
- city();garage();heliSys=createHeli();heli=heliSys.heli;setHeliRef(heli);initRoute();quality(mobile?.68:[.7,1,1.25][prefs.quality])
+ city();garage();heliSys=createHeli();heli=heliSys.heli;setHeliRef(heli);initRoute();quality(mobile?.72:[.7,1,1.25][prefs.quality])
  person=await character()
  await loadNpcModels(person.havva.idleClip,person.havva.hipY)
  initNpcPool()
- movie=director();chapter=movie.state;movie.place(-1,0);wheel();park=studio(person,sound,impactSound);ops=setupStreets(person,sound,impactSound,toast,lost,sfx,onVehicleBlast,wastedPlayer);ops.prewarm();setPoliceRef(street);street.sfx=sfx;street.heliRef=heli;street.onEquip=()=>{if(!ride){pitch=.026;cut=0}};duo=createDuo({person,sfx,toast,read:()=>({free,ride})});climate=weather();updateWallet();controls();p.set(MYD.x-2,0,MYD.z+11.5)
+ movie=director();chapter=movie.state;movie.place(-1,0);wheel();park=studio(person,sound,impactSound);ops=setupStreets(person,sound,impactSound,toast,lost,sfx,onVehicleBlast,wastedPlayer);setPoliceRef(street);street.sfx=sfx;street.heliRef=heli;street.onEquip=()=>{if(!ride){pitch=.026;cut=0}};duo=createDuo({person,sfx,toast,read:()=>({free,ride})});climate=weather();updateWallet();controls();p.set(MYD.x-2,0,MYD.z+11.5)
  $('startText').textContent=save.stage?'DEVAM ET':'OYUNA BAŞLA'
+ // Pre-compile ALL gunfire, explosion, fire, police cruiser & NPC WebGL shaders before gameplay starts!
+ ops.prewarm(()=>warmNpcShaders(()=>renderer.compile(scene,camera)))
  // Pre-render first Live 3D Main Menu frame behind fading FEWARE STUDIOS splash (ZERO black flash!)
  intro(.016);climate(userTime??960,0,.016,false);draw(p)
  await finishSplash(splashStart)

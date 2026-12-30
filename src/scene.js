@@ -1,22 +1,25 @@
 import {film} from './film'
 import * as T from 'three'
+export const isMobile=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
 export const V=T.Vector3, PI=Math.PI, clamp=T.MathUtils.clamp, mix=T.MathUtils.lerp
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.08,1350)
-export const renderer=new T.WebGLRenderer({canvas:document.querySelector('#world'),antialias:true,powerPreference:'high-performance'})
+export const renderer=new T.WebGLRenderer({canvas:document.querySelector('#world'),antialias:!isMobile,powerPreference:'high-performance'})
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault()},false)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.type=isMobile?T.PCFShadowMap:T.PCFSoftShadowMap
 let resolution=1
 export function quality(r){resolution=r;resize()}
-export function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,2048/innerWidth)*resolution);renderer.setSize(innerWidth,innerHeight,false)}
+export function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const dprCap=isMobile?Math.min(1.35,devicePixelRatio,1600/Math.max(1,innerWidth)):Math.min(1.65,devicePixelRatio,2048/Math.max(1,innerWidth));renderer.setPixelRatio(dprCap*resolution);renderer.setSize(innerWidth,innerHeight,false)}
 resize()
 // Crisp daylight visibility across Polatlı (no muddy grey pea-soup fog!)
 scene.fog=new T.FogExp2(0xc5ddf2,.00074)
 export const sun=new T.DirectionalLight(0xffe8cc,3.15)
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
-Object.assign(sun.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:200})
+sun.castShadow=true;sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048)
+const sRng=isMobile?36:56
+Object.assign(sun.shadow.camera,{left:-sRng,right:sRng,top:sRng,bottom:-sRng,near:1,far:isMobile?140:200})
 sun.shadow.bias=-.0002;sun.shadow.normalBias=.026;sun.shadow.camera.updateProjectionMatrix()
 scene.add(sun,sun.target,new T.HemisphereLight(0xd9ecff,0x8d755c,1.02))
-export const sky=new T.Mesh(new T.SphereGeometry(1180,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{day:{value:1},storm:{value:0},hours:{value:9},wind:{value:0}},
+export const sky=new T.Mesh(new T.SphereGeometry(1180,isMobile?24:40,isMobile?14:24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{day:{value:1},storm:{value:0},hours:{value:9},wind:{value:0}},
 vertexShader:'varying vec3 p; void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 p; uniform float day,storm,hours,wind;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*45781.377);}
@@ -54,7 +57,7 @@ export const pick=a=>a[Math.floor(rand()*a.length)]
 export function canvas(w,h,fn){
  const c=document.createElement('canvas');c.width=w;c.height=h
  fn(c.getContext('2d'),w,h)
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=isMobile?2:8
  return t
 }
 export function group(parent,x=0,y=0,z=0){let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}

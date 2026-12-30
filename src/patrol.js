@@ -165,5 +165,6 @@ export function officers(state,sound,toast,safe){
   return aim||!visible||ride&&Math.abs(ride.speed)>2?Infinity:d
  }
  function stagger(){stun=4.2;a.down=1;toast('Polis geri çekildi.')}
- return {deploy,tick,clear,retire,stagger,flee,animate,prewarm:ensureRigs,reset(){run=0;retiring=0;driver.root.visible=false;if(drvRig)drvRig.root.visible=false;clear()}}
+ function warmVis(show){ensureRigs();show(trace);show(copRig?.root);show(drvRig?.root)}
+ return {deploy,tick,clear,retire,stagger,flee,animate,prewarm:ensureRigs,warmVis,reset(){run=0;retiring=0;driver.root.visible=false;if(drvRig)drvRig.root.visible=false;clear()}}
 }

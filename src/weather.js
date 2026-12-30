@@ -1,12 +1,13 @@
 import * as T from 'three'
-import {scene,sun,sky,solar,V,camera,PI,part,mix,clamp,canvas} from './scene'
+import {scene,sun,sky,solar,V,camera,PI,part,mix,clamp,canvas,isMobile} from './scene'
 import {lamps} from './city'
 import {settings} from './film'
-const defaults={volume:65,weather:1,sensitivity:1,clockSpeed:2,quality:1,fx:true,blur:true,mirrors:true,help:false,easy:true,density:1,camDist:1}
+const defaults={volume:65,weather:1,sensitivity:1,clockSpeed:2,quality:1,fx:!isMobile,blur:!isMobile,mirrors:!isMobile,help:false,easy:true,density:1,camDist:1}
 export const prefs={...defaults}
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('havva.prefs3')))}catch{}
+if(isMobile){prefs.fx=false;prefs.blur=false;prefs.mirrors=false}
 export function persist(){
- for(let k of ['fx','blur','mirrors'])settings[k]=prefs[k]
+ for(let k of ['fx','blur','mirrors'])settings[k]=isMobile?false:prefs[k]
  try{localStorage.setItem('havva.prefs3',JSON.stringify(prefs))}catch{}
 }
 persist()
@@ -15,7 +16,7 @@ export const ambience={night:0,rain:0,kind:1,indoor:false,lightning:0}
 const hemi=scene.children.find(o=>o.isHemisphereLight)
 const warm=new T.Color(0xffaf68),sunny=new T.Color(0xffebd8),cold=new T.Color(0x98b8ff),fogDay=new T.Color(0xc9d8de),fogDark=new T.Color(0x222f4c)
 export function weather(){
- const count=2100,arr=new Float32Array(count*6),g=new T.BufferGeometry()
+ const count=isMobile?900:2100,arr=new Float32Array(count*6),g=new T.BufferGeometry()
  for(let i=0;i<count;i++){
  let k=i*6;arr[k]=Math.random()*32-16;arr[k+1]=Math.random()*19-6;arr[k+2]=Math.random()*32-16
  }

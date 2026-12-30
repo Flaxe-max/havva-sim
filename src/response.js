@@ -1,6 +1,6 @@
 import {dog} from './stories'
 import * as T from 'three'
-import {scene,part,rounded,group,PI,V,clamp,mix} from './scene'
+import {scene,part,rounded,group,PI,V,clamp,mix,isMobile} from './scene'
 import {officers} from './patrol'
 import {hits} from './city'
 import {ROAD_NODES} from './polatli-data'
@@ -27,8 +27,10 @@ export function response(state,sound,toast,safe,sfx,makeCruiser){
   part(heli,s*.84,-1,0,.08,.08,3.34,dark)
   for(let z of [-.76,.76])part(heli,s*.69,-.74,z,.09,.68,.12,dark).rotation.z=.42*s
  }
- const light=new T.SpotLight(0xf4f4ff,0,56,.29,.65,1.42)
- light.position.set(0,-1,.74);heli.add(light);scene.add(light.target)
+ const light=isMobile?{intensity:0,target:{position:new V()}}:new T.SpotLight(0xf4f4ff,0,56,.29,.65,1.42)
+ const beamCone=new T.Mesh(new T.CylinderGeometry(.25,3.2,13.5,14,1,true),new T.MeshBasicMaterial({color:0xd8ecff,transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}))
+ beamCone.position.set(0,-7.5,.74);heli.add(beamCone)
+ if(!isMobile){light.position.set(0,-1,.74);heli.add(light);scene.add(light.target)}
  heli.visible=false
  const air={heli,hp:160,maxHp:160,crashing:false,crashT:0,velY:0,respawnT:0,entry:0,retiring:0}
 
@@ -286,5 +288,16 @@ export function response(state,sound,toast,safe,sfx,makeCruiser){
    for(const b of blocks)if(b.visible&&ride&&b.position.distanceTo(p)<2.8){ride.speed*=.36;b.visible=false;sound(93,.3,.09)}
   }else if(air.retiring<=0)blocks.forEach(b=>b.visible=false)
  }
- return {tick,tickRetire,clear,retire,units,get cruisers(){return units.map(u=>u.car).filter(Boolean)},heli,air,damageHeli,prewarm(){for(const u of units)u.ai.prewarm()},get hp(){return air.hp},get crashing(){return air.crashing}}
+  const prewarm=()=>{
+   for(const u of units)u.ai.prewarm()
+  }
+  const warmUp=fn=>{
+   const restore=[]
+   const showOne=o=>{if(o&&!o.visible){restore.push(o);o.visible=true}}
+   showOne(heli);showOne(canine.root);showOne(blocks[0])
+   if(units[0]){showOne(units[0].car.root);units[0].ai.warmVis?.(showOne)}
+   fn()
+   for(const o of restore)o.visible=false
+  }
+  return {tick,tickRetire,clear,retire,units,get cruisers(){return units.map(u=>u.car).filter(Boolean)},heli,air,damageHeli,prewarm,warmUp,get hp(){return air.hp},get crashing(){return air.crashing}}
 }

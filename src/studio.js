@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {scene,camera,renderer,render,canvas,group,part,V,clamp,mix,PI} from './scene'
+import {scene,camera,renderer,render,canvas,group,part,V,clamp,mix,PI,isMobile} from './scene'
 import {ground} from './film'
 const $=s=>document.getElementById(s)
 export const kit=[
@@ -118,26 +118,28 @@ function thumbnail(prop,id){
  const key=new T.DirectionalLight(0xffe5b9,3.2);key.position.set(-2,4,1)
  const fill=new T.DirectionalLight(0xbed7ff,4.3);fill.position.set(1,1,-2)
  world.add(obj,key,fill,new T.AmbientLight(0xffffff,1.25))
- const rt=new T.WebGLRenderTarget(480,240,{samples:2})
+ const tw=isMobile?256:480,th=isMobile?128:240
+ const rt=new T.WebGLRenderTarget(tw,th,{samples:isMobile?0:2})
  rt.texture.colorSpace=T.SRGBColorSpace
  const alpha=renderer.getClearAlpha();renderer.setClearAlpha(0)
  renderer.setRenderTarget(rt);renderer.render(world,c);renderer.setRenderTarget(null)
- const buf=new Uint8Array(480*240*4)
- renderer.readRenderTargetPixels(rt,0,0,480,240,buf)
+ const buf=new Uint8Array(tw*th*4)
+ renderer.readRenderTargetPixels(rt,0,0,tw,th,buf)
  renderer.setClearAlpha(alpha);rt.dispose();world.remove(obj)
- const out=document.createElement('canvas');out.width=480;out.height=240
- const ctx=out.getContext('2d'),im=ctx.createImageData(480,240)
- for(let y=0;y<240;y++)im.data.set(buf.subarray(y*1920,(y+1)*1920),(239-y)*1920)
+ const out=document.createElement('canvas');out.width=tw;out.height=th
+ const ctx=out.getContext('2d'),im=ctx.createImageData(tw,th)
+ for(let y=0;y<th;y++)im.data.set(buf.subarray(y*tw*4,(y+1)*tw*4),(th-1-y)*tw*4)
  ctx.putImageData(im,0,0);kit[id].thumb=out.toDataURL()
 }
 function studioSet(){
  const stage=new T.Scene()
  stage.background=new T.Color(0xc4d3da);stage.fog=new T.FogExp2(0x909ba8,.012);stage.environment=scene.environment;stage.environmentIntensity=.53
  const sun=new T.DirectionalLight(0xffdcab,3.3);sun.position.set(-7,12,5);sun.castShadow=true
- sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{top:19,bottom:-19,left:-20,right:20,near:.2,far:54});sun.shadow.normalBias=.015;sun.shadow.bias=-.0003
+ sun.shadow.mapSize.set(isMobile?768:1536,isMobile?768:1536);Object.assign(sun.shadow.camera,{top:19,bottom:-19,left:-20,right:20,near:.2,far:54});sun.shadow.normalBias=.015;sun.shadow.bias=-.0003
  sun.target.position.z=-6;stage.add(sun,sun.target,new T.HemisphereLight(0xc5e6ff,0xb78862,1.2))
  const b=(x,y,z,w,h,d,c)=>part(stage,x,y,z,w,h,d,c)
- const concrete=canvas(512,512,c=>{c.fillStyle='#706d68';c.fillRect(0,0,512,512);for(let j=0;j<60000;j++){c.fillStyle=Math.random()>.5?'#f9f5da16':'#0f172122';c.fillRect(Math.random()*512,Math.random()*512,2,2)}c.strokeStyle='#343739';c.lineWidth=4;c.strokeRect(0,0,512,512)})
+ const cr=isMobile?256:512
+ const concrete=canvas(cr,cr,c=>{c.fillStyle='#706d68';c.fillRect(0,0,cr,cr);for(let j=0;j<(isMobile?15000:60000);j++){c.fillStyle=Math.random()>.5?'#f9f5da16':'#0f172122';c.fillRect(Math.random()*cr,Math.random()*cr,2,2)}c.strokeStyle='#343739';c.lineWidth=4;c.strokeRect(0,0,cr,cr)})
  concrete.wrapS=concrete.wrapT=T.RepeatWrapping;concrete.repeat.set(8,10)
  const floor=new T.Mesh(new T.PlaneGeometry(36,46),ground(concrete))
  floor.rotation.x=-PI/2;floor.position.z=-5;floor.receiveShadow=true;stage.add(floor)
@@ -186,9 +188,10 @@ function studioSet(){
 export function studio(person,play,noise){
  const {stage,targets}=studioSet(),models=kit.slice(0,5).map((_,i)=>prop(i)),pos=new V(0,.023,5)
  models.forEach(thumbnail)
- const flash=new T.PointLight(0xffad52,0,4),ray=new T.Raycaster()
+ const flash=isMobile?{intensity:0,position:new V()}:new T.PointLight(0xffad52,0,4),ray=new T.Raycaster()
  const flare=new T.Mesh(new T.IcosahedronGeometry(.078,1),new T.MeshBasicMaterial({color:new T.Color(5,2,.45)}))
- stage.add(flash,flare)
+ if(!isMobile)stage.add(flash)
+ stage.add(flare)
  const glints=Array.from({length:24},()=>{
   let o=part(stage,0,0,0,.018,.018,.081,new T.MeshBasicMaterial({color:new T.Color(3,1.3,.23)}))
   o.visible=false;return {o,v:new V(),life:0}
