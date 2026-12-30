@@ -1,17 +1,25 @@
 <style>
-#wheel{display:grid;place-items:center;background:radial-gradient(circle,#09111b66,#0b1422a6);backdrop-filter:blur(5px) saturate(.58);animation:show .14s ease-out}
-#disc{width:min(76vh,78vw);aspect-ratio:1;display:grid;place-items:center;position:relative;filter:drop-shadow(0 5px 15px #0005)}
-#arms{position:absolute;width:100%;height:100%;fill:#f6f2e7;font:19px BC;letter-spacing:1px}
-#arms .sector{fill:#131e2be0;stroke:#e1d9c043;stroke-width:1.6}
-#arms .chosen{fill:#151f2b}
-#arms .chosen .sector{fill:var(--y);stroke:#fff2ac}
-#gearInfo{height:44%;width:44%;background:#09111adc;border-radius:50%;display:grid;align-content:center;text-align:center;gap:5px;border:1px solid #f6e4c645;font-size:min(2.1vh,2vw);pointer-events:none}
-#gearPreview{width:80%;margin:0 auto;filter:drop-shadow(0 1px 1px #ccc8);animation:show .16s ease-out}
-#gearInfo{grid-template-columns:100%;background:radial-gradient(circle at 47% 33%,#505865,#101b28 69%)}
-#gear{font: min(3.65vh,3.65vw) BC;color:#ffcb3a}
+#wheel{display:grid;place-items:center;background:radial-gradient(circle,rgba(6,10,18,.52),rgba(4,7,13,.88));backdrop-filter:blur(9px) saturate(.75);animation:show .14s ease-out}
+#disc{width:min(76vh,80vw);aspect-ratio:1;display:grid;place-items:center;position:relative;filter:drop-shadow(0 12px 32px rgba(0,0,0,.78))}
+#arms{position:absolute;width:100%;height:100%;fill:#eef4fb;font:700 13.5px BC;letter-spacing:.7px}
+#arms .sector{fill:rgba(12,18,28,.86);stroke:rgba(255,255,255,.22);stroke-width:1.6;transition:fill .1s,stroke .1s}
+#arms .wAmmo{font:700 11px 'Segoe UI';fill:#7eeeff;letter-spacing:.4px}
+#arms .chosen{fill:#0c121c}
+#arms .chosen .sector{fill:linear-gradient(#fff,#ffd547);fill:#ffd547;stroke:#ffffff;stroke-width:2.4}
+#arms .chosen .wAmmo{fill:#0b1320}
+#gearInfo{height:43%;width:43%;background:radial-gradient(circle at 42% 30%,#273344,#0a1019 72%);border-radius:50%;display:grid;align-content:center;text-align:center;gap:4px;padding:0 12%;border:2px solid rgba(255,213,71,.48);box-shadow:inset 0 0 28px rgba(0,0,0,.75),0 0 24px rgba(0,0,0,.6);font-size:min(1.8vh,1.7vw);pointer-events:none;grid-template-columns:100%}
+#gearPreview{width:76%;max-height:74px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));animation:show .16s ease-out}
+#gear{font:min(3.3vh,3.1vw) BC;color:#ffd547;letter-spacing:.8px}
+#gearType{font:600 min(1.55vh,1.4vw) 'Segoe UI';color:#c5d6e8}
+#gearStats{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.gsRow{display:flex;align-items:center;gap:6px;font:700 9px 'Segoe UI';color:#9bb2c7;letter-spacing:.7px}
+.gsRow span{width:38px;text-align:right;flex-shrink:0}
+.gsRow i{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;flex:1}
+.gsRow b{height:4px;background:rgba(255,255,255,.15);display:block;border-radius:1px}
+.gsRow b.on{background:#57f5dd}
 #toast{text-align:center;width:max-content;max-width:70vw;font-size:clamp(17px,1.7vw,28px)}
-#discTop,#discBottom{position:absolute;letter-spacing:2px;font: 18px BC;text-shadow:var(--shadow);text-align:center}
-#discTop{top:5%;color:var(--y)}#discBottom{bottom:5%}
+#discTop,#discBottom{position:absolute;letter-spacing:2px;font:18px BC;text-shadow:var(--shadow);text-align:center}
+#discTop{top:4%;color:var(--y)}#discBottom{bottom:4%}
 #range{pointer-events:none;text-shadow:var(--shadow);font:22px BC}
 #rangetitle{position:absolute;top:6%;left:4%;border-left:4px solid var(--y);padding:0 16px}
 #rangeStat{font:26px BC;letter-spacing:.4px}
@@ -38,8 +46,8 @@
 </style>
 <section class="layer" id="wheel" hidden>
 <div id="discTop">PLATO 06 &nbsp; / &nbsp; HEDEF PARKURU</div>
-<div id="disc"><svg viewBox="0 0 500 500" id="arms"></svg><div id="gearInfo"><img alt="" id="gearPreview" hidden><span id="gear"></span><span id="gearType"></span></div></div>
-<div id="discBottom">FARE İLE SEÇ &nbsp; • &nbsp; TAB’I BIRAK &nbsp; / &nbsp; ESC İPTAL</div>
+<div id="disc"><svg viewBox="0 0 500 500" id="arms"></svg><div id="gearInfo"><img alt="" id="gearPreview" hidden><span id="gear"></span><span id="gearType"></span><div id="gearStats"></div></div></div>
+<div id="discBottom">FARE İLE SEÇ &nbsp; • &nbsp; 1-6 TUŞLARI &nbsp; • &nbsp; TAB’I BIRAK</div>
 </section>
 <section class="layer" id="range" hidden>
 <div id="rangetitle"><div class="small gold">PLATO 06 &nbsp; / &nbsp; HEDEF PARKURU</div><div id="rangeStat"></div></div>

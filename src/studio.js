@@ -4,30 +4,76 @@ import {scene,camera,renderer,render,canvas,group,part,V,clamp,mix,PI} from './s
 import {ground} from './film'
 const $=s=>document.getElementById(s)
 export const kit=[
- {title:'KUZGUN',type:'Tabanca',count:12,delay:.23,kick:.91,shape:'M22 19h67l5 2v11H64l-5 10H44l-4 17H23l5-23-6-5z M46 33l-1 6h11l3-6z'},
- {title:'POYRAZ',type:'Karabina',count:24,delay:.11,kick:.65,shape:'M3 24h22l7-4h10v-5h12v5h32v4h22v5H86v4H56l4 14-11 2-4-16h-5l-4 16H25l5-17-12-1-15 12z'},
- {title:'BOZKIR',type:'Uzun namlulu',count:6,delay:.69,kick:1.56,shape:'M3 33l22-6h13v-5H25v-7h28v-2h7v11h-7v-2H44v5h24v2h41v4H68v4H49v9H38v-9H28L4 51z'},
- {title:'KALDIR',type:'Silahsız',shape:'M55 9L20 35h10v21h18V39h14v17h18V35h10z'}
+ {title:'KUZGUN',type:'Tabanca • 9mm',count:12,delay:.22,kick:.9,dmg:4,rate:3,rng:3,shape:'M22 19h67l5 2v11H64l-5 10H44l-4 17H23l5-23-6-5z M46 33l-1 6h11l3-6z'},
+ {title:'POYRAZ',type:'Karabina • 5.56mm',count:24,delay:.105,kick:.64,dmg:3,rate:5,rng:4,shape:'M3 24h22l7-4h10v-5h12v5h32v4h22v5H86v4H56l4 14-11 2-4-16h-5l-4 16H25l5-17-12-1-15 12z'},
+ {title:'BOZKIR',type:'Taktik Tüfek • 7.62mm',count:6,delay:.66,kick:1.5,dmg:5,rate:2,rng:5,shape:'M3 33l22-6h13v-5H25v-7h28v-2h7v11h-7v-2H44v5h24v2h41v4H68v4H49v9H38v-9H28L4 51z'},
+ {title:'EL BOMBASI',type:'M67 • Parça Tesirli',throwable:'grenade',count:5,delay:.75,kick:.55,dmg:5,rate:2,rng:3,shape:'M44 10h22v8h6v6h-8c10 7 14 23 11 36-3 11-11 16-20 16s-17-5-20-16c-3-13 1-29 11-36h-8v-6h6v-8z'},
+ {title:'MOLOTOF',type:'Yangın Şişesi • Atılır',throwable:'molotov',count:5,delay:.8,kick:.55,dmg:4,rate:2,rng:3,shape:'M48 6l12-4 5 10-8 8v10l12 12v32c0 4-3 7-7 7H46c-4 0-7-3-7-7V42l12-12V20l-5-7 2-7z'},
+ {title:'KALDIR',type:'Silahsız • Yumruk',dmg:1,rate:3,rng:1,shape:'M55 9L20 35h10v21h18V39h14v17h18V35h10z'}
 ]
-export function wheel(){
+const UNARMED_IDX=5
+export function wheel(ammo=null){
  let markup=''
+ const step=360/kit.length,hRad=(step*.465)*PI/180
+ const rIn=114,rOut=238
+ const arc=(r,a)=>[250+r*Math.sin(a),250-r*Math.cos(a)]
  kit.forEach((a,i)=>{
- const angle=i*90
- markup+='<g data-slot="'+i+'" transform="rotate('+angle+' 250 250)"><path class="sector" d="M86 80 A236 236 0 0 1 414 80 L332 165 A118 118 0 0 0 168 165 Z"/><g transform="rotate('+(-angle)+' 250 75)"><path fill-rule="evenodd" transform="translate(194 36)" d="'+a.shape+'"/><text x="250" y="115" text-anchor="middle">'+(i+1)+'   '+a.title+'</text></g></g>'
+  const mid=i*step,a0=-hRad,a1=hRad
+  const [x1,y1]=arc(rOut,a0),[x2,y2]=arc(rOut,a1),[x3,y3]=arc(rIn,a1),[x4,y4]=arc(rIn,a0)
+  const d=`M${x1.toFixed(1)} ${y1.toFixed(1)} A${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)} A${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`
+  const ammoTxt=a.count?String(ammo?.[i]??a.count):''
+  markup+='<g data-slot="'+i+'" transform="rotate('+mid+' 250 250)"><path class="sector" d="'+d+'"/><g transform="rotate('+(-mid)+' 250 74)"><path fill-rule="evenodd" transform="translate(208 26) scale(.74)" d="'+a.shape+'"/><text x="250" y="110" text-anchor="middle">'+(i+1)+'  '+a.title+'</text>'+(ammoTxt?'<text class="wAmmo" x="250" y="125" text-anchor="middle">'+ammoTxt+'</text>':'')+'</g></g>'
  })
  $('arms').innerHTML=markup
 }
-export function highlight(i){
- document.querySelectorAll('#arms g[data-slot]').forEach((g,j)=>g.classList.toggle('chosen',i===j))
- $('gearPreview').hidden=i===3;if(i!==3)$('gearPreview').src=kit[i].thumb;$('gear').innerText=kit[i].title;$('gearType').innerText=kit[i].type
+export function highlight(i,ammo=null){
+ const g=kit[i]||kit[UNARMED_IDX]
+ document.querySelectorAll('#arms g[data-slot]').forEach((el,j)=>{
+  el.classList.toggle('chosen',i===j)
+  const aEl=el.querySelector('.wAmmo')
+  if(aEl&&ammo&&kit[j].count)aEl.textContent=String(ammo[j]??kit[j].count)
+ })
+ $('gearPreview').hidden=i===UNARMED_IDX||!g.thumb
+ if(g.thumb)$('gearPreview').src=g.thumb
+ $('gear').innerText=g.title
+ $('gearType').innerText=g.type+(g.count&&ammo?' • '+(ammo[i]??g.count)+'/'+g.count:'')
+ const bars=$('gearStats')
+ if(bars){
+  const row=(lbl,v)=>'<div class="gsRow"><span>'+lbl+'</span><i>'+Array.from({length:5},(_,k)=>'<b'+(k<(v||1)?' class="on"':'')+'></b>').join('')+'</i></div>'
+  bars.innerHTML=row('HASAR',g.dmg)+row('HIZ',g.rate)+row('MENZİL',g.rng)
+ }
 }
 const metal=(color,r=.41,m=.68)=>new T.MeshStandardMaterial({color,metalness:m,roughness:r})
 const steel=metal(0x465260),dark=metal(0x191e26,.58,.28),silver=metal(0x919599),gold=metal(0xba8851),wood=metal(0x824029,.46,.07)
+const olive=metal(0x3b4d2b,.52,.22),amberGlass=new T.MeshPhysicalMaterial({color:0x6d4219,roughness:.18,metalness:.1,transparent:true,opacity:.86})
+const fireMat=new T.MeshBasicMaterial({color:0xffa030}),ragMat=metal(0xe2d5be,.92,.02)
+
 export function prop(id){
- const g=new T.Group(),long=id>0
+ const g=new T.Group()
+ if(id===3){
+  // M67 Frag Grenade
+  const body=new T.Mesh(new T.SphereGeometry(.056,14,12),olive);body.scale.set(1,1.18,1);body.castShadow=true;g.add(body)
+  for(const dy of [-.022,.0,.022]){const r=new T.Mesh(new T.TorusGeometry(.054,.005,6,14),dark);r.rotation.x=PI/2;r.position.y=dy;g.add(r)}
+  part(g,0,.074,0,.03,.032,.03,steel,new T.CylinderGeometry(.5,.5,1,10))
+  part(g,.016,.065,.022,.016,.056,.012,gold).rotation.z=-.35
+  const ring=new T.Mesh(new T.TorusGeometry(.016,.003,6,14),silver);ring.position.set(-.018,.082,0);g.add(ring)
+  const tip=group(g,0,.08,0)
+  return {g,tip,throwable:'grenade'}
+ }
+ if(id===4){
+  // Molotov Cocktail Glass Bottle + Lit Cloth Fuse
+  part(g,0,.045,0,.072,.14,.072,amberGlass,new T.CylinderGeometry(.48,.5,1,12))
+  part(g,0,.135,0,.038,.05,.038,amberGlass,new T.CylinderGeometry(.35,.55,1,10))
+  part(g,0,.025,0,.062,.085,.062,new T.MeshBasicMaterial({color:0xd86b24}),new T.CylinderGeometry(.46,.48,1,10))
+  part(g,0,.175,.012,.018,.065,.018,ragMat).rotation.x=.42
+  const flame=new T.Mesh(new T.IcosahedronGeometry(.026,1),fireMat);flame.position.set(0,.21,.028);g.add(flame)
+  const tip=group(g,0,.21,.028)
+  return {g,tip,throwable:'molotov',flame}
+ }
+ const long=id>0
  const panel=(z,y,d,h,w,color,x=0,angle=0)=>{
- let m=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,.18*Math.min(d,h,w)),color)
- m.position.set(x,y,z);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;g.add(m);return m
+  let m=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,.18*Math.min(d,h,w)),color)
+  m.position.set(x,y,z);m.rotation.x=angle;m.castShadow=m.receiveShadow=true;g.add(m);return m
  }
  const tube=(z,y,len,r,c)=>{let m=part(g,0,y,z,1,1,1,c,new T.CylinderGeometry(r,r,len,32));m.rotation.x=PI/2;return m}
  panel(-.008,.003,.062,.142,.046,long?dark:wood,0,.23)
@@ -64,9 +110,10 @@ export function prop(id){
 }
 function thumbnail(prop,id){
  const obj=prop.g,world=new T.Scene(),bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V())
- const w=Math.max(.56,bounds.getSize(new V()).z*1.08)
+ const sz=bounds.getSize(new V())
+ const w=id>=3?Math.max(.34,sz.y*2.2):Math.max(.56,sz.z*1.08)
  const c=new T.OrthographicCamera(-w*.5,w*.5,w*.25,-w*.25,.01,6)
- c.position.copy(center).add(new V(-2,.32,-.56));c.lookAt(center)
+ c.position.copy(center).add(new V(id>=3?-1.2:-2,id>=3?.2:.32,-.56));c.lookAt(center)
  world.environment=scene.environment
  const key=new T.DirectionalLight(0xffe5b9,3.2);key.position.set(-2,4,1)
  const fill=new T.DirectionalLight(0xbed7ff,4.3);fill.position.set(1,1,-2)
@@ -137,28 +184,29 @@ function studioSet(){
  return {stage,targets}
 }
 export function studio(person,play,noise){
- const {stage,targets}=studioSet(),models=kit.slice(0,3).map((_,i)=>prop(i)),pos=new V(0,.023,5)
+ const {stage,targets}=studioSet(),models=kit.slice(0,5).map((_,i)=>prop(i)),pos=new V(0,.023,5)
  models.forEach(thumbnail)
  const flash=new T.PointLight(0xffad52,0,4),ray=new T.Raycaster()
  const flare=new T.Mesh(new T.IcosahedronGeometry(.078,1),new T.MeshBasicMaterial({color:new T.Color(5,2,.45)}))
  stage.add(flash,flare)
- const glints=Array.from({length:24},(_,i)=>{
- let o=part(stage,0,0,0,.018,.018,.081,new T.MeshBasicMaterial({color:new T.Color(3,1.3,.23)}))
- o.visible=false;return {o,v:new V(),life:0}
+ const glints=Array.from({length:24},()=>{
+  let o=part(stage,0,0,0,.018,.018,.081,new T.MeshBasicMaterial({color:new T.Color(3,1.3,.23)}))
+  o.visible=false;return {o,v:new V(),life:0}
  })
  const dust=canvas(64,64,c=>{
   let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#efd9c1ac');g.addColorStop(1,'#9b968500')
   c.fillStyle=g;c.fillRect(0,0,64,64)
  })
  const smoke=Array.from({length:9},()=>{const o=new T.Sprite(new T.SpriteMaterial({map:dust,transparent:true,depthWrite:false}))
- o.visible=false;stage.add(o);return o})
+  o.visible=false;stage.add(o);return o})
  let counter=0
  const state={active:false,id:0,aim:false,shoot:false,score:0,hits:0,wave:1,spent:0,mag:kit.slice(0,3).map(k=>k.count),t:0}
  let yaw=0,elev=0,zoom=0,kick=0,reload=0,wait=0,lit=0,bloom=0,pause=0,impact=0,move=0
  function equip(i){
+  const safeId=i>2?0:i
   if(!state.active){state.active=true;stage.add(person.root);yaw=.029;elev=0;pos.set(0,.023,5)}
-  models.forEach(({g},j)=>{g.visible=i===j;if(!g.parent)person.root.add(g)})
-  state.id=i;state.tap=state.aim=state.shoot=false;kick=zoom=wait=reload=0;lit=0;impact=0
+  models.forEach(({g},j)=>{g.visible=safeId===j;if(!g.parent)person.root.add(g)})
+  state.id=safeId;state.tap=state.aim=state.shoot=false;kick=zoom=wait=reload=0;lit=0;impact=0
   play(284,.12,.044,'triangle',89)
  }
  function exit(){
@@ -248,8 +296,6 @@ export function studio(person,play,noise){
   $('sight').style.setProperty('--spread',(13+19*(1-zoom)+move*9+bloom)+'px')
   $('ammo').innerHTML=k.title+' &nbsp; <b>'+String(state.mag[id]).padStart(2,'0')+'</b> / '+k.count
   $('rangeStat').textContent=state.score+' PUAN   /   TUR '+state.wave+'   •   '+targets.filter(t=>t.down).length+' / 7'
-  $('rangePrompt').textContent=pause>0?'TUR TAMAM   •   '+Math.round(state.hits/Math.max(1,state.spent)*100)+'% İSABET':reload>0?'DOLDURULUYOR':state.mag[id]?'':'R   /   DOLDUR'
-  render(stage)
  }
- return {state,equip,exit,frame,load,look,targets,stage}
+ return {equip,exit,load,frame,targets,stage,state}
 }

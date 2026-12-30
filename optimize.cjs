@@ -25,7 +25,7 @@ async function makeResizer(){
   close:()=>browser.close()
  }
 }
-async function pack(src,dst,resizer){
+async function pack(src,dst,resizer,hi=2048,lo=1024){
  if(!fs.existsSync(src))return
  const data=fs.readFileSync(src)
  const end=20+data.readUInt32LE(12),json=JSON.parse(data.subarray(20,end)),bin=data.subarray(end+8)
@@ -35,7 +35,7 @@ async function pack(src,dst,resizer){
   let bytes=bin.subarray(v.byteOffset,v.byteOffset+v.byteLength)
   let image=json.images.find(im=>im.bufferView===i)
   if(image){
-   bytes=await resizer.resize(bytes,i===json.images[1].bufferView?2048:1024)
+   bytes=await resizer.resize(bytes,i===json.images[0]?.bufferView?hi:lo)
    image.mimeType='image/jpeg'
   }
   v.byteOffset=size;v.byteLength=bytes.length;parts.push(pad(bytes));size+=parts.at(-1).length
@@ -52,7 +52,10 @@ async function main(){
  try{
   if(!fs.existsSync('assets/havva.glb')||process.argv.includes('--all'))await pack('Meshy_AI_female_character_rigged_20261229_animate.glb','assets/havva.glb',resizer)
   if(!fs.existsSync('assets/ikbal.glb')||process.argv.includes('--all'))await pack('İkbal sanırım.glb','assets/ikbal.glb',resizer)
-  await pack('Halis Mert.glb','assets/mert.glb',resizer)
+  if(!fs.existsSync('assets/mert.glb')||process.argv.includes('--all'))await pack('Halis Mert.glb','assets/mert.glb',resizer)
+  await pack('npc/polis.glb','assets/npc-polis.glb',resizer,1024,512)
+  await pack('npc/Street vendor.glb','assets/npc-vendor.glb',resizer,1024,512)
+  await pack('npc/urban woman.glb','assets/npc-woman.glb',resizer,1024,512)
  }finally{await resizer.close()}
 }
 main()

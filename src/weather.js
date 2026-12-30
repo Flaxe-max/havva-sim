@@ -2,7 +2,7 @@ import * as T from 'three'
 import {scene,sun,sky,solar,V,camera,PI,part,mix,clamp,canvas} from './scene'
 import {lamps} from './city'
 import {settings} from './film'
-const defaults={volume:65,weather:0,sensitivity:1,clockSpeed:2,quality:1,fx:true,blur:true,mirrors:true,help:true,easy:true,density:1}
+const defaults={volume:65,weather:1,sensitivity:1,clockSpeed:2,quality:1,fx:true,blur:true,mirrors:true,help:false,easy:true,density:1,camDist:1}
 export const prefs={...defaults}
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('havva.prefs3')))}catch{}
 export function persist(){
@@ -40,24 +40,24 @@ export function weather(){
  const hour=(time/60)%24,angle=(hour-6)*PI/12
  let day=T.MathUtils.smoothstep(Math.sin(angle),-.15,.26)
  settings.night=1-day;settings.dusk=(1-T.MathUtils.smoothstep(Math.abs(Math.sin(angle)),.02,.49))*day
- const kind=prefs.weather||[1,2,3,1,4,5,2][Math.floor(t/62)%7]
+ const kind=prefs.weather||[1,1,1,2,1,3,1][Math.floor(t/95)%7]
  const wet=kind===3||kind===5
  const damp=1-Math.exp(-dt*.76)
- storm=mix(storm,[0,0,.62,.91,.52,1][kind],damp)
+ storm=mix(storm,[0,0,.44,.82,.42,.95][kind],damp)
  let night=1-day
  Object.assign(ambience,{kind,night,indoor:inside,rain:mix(ambience.rain,wet?1:0,damp)})
  if(kind===5&&t>nextFlash){nextFlash=t+7+Math.random()*9;ambience.lightning=.34}
  ambience.lightning=Math.max(0,ambience.lightning-dt)
  const bolt=ambience.lightning>0?(Math.sin(ambience.lightning*64)>.24?1:0):0
  const u=sky.material.uniforms;u.day.value=day;u.hours.value=hour;u.storm.value=storm;u.wind.value=t
- solar.set(-55*Math.cos(angle),12+Math.abs(Math.sin(angle))*56,29)
+ solar.set(-55*Math.cos(angle),14+Math.abs(Math.sin(angle))*58,29)
  sun.color.copy(cold).lerp(warm,day).lerp(sunny,T.MathUtils.smoothstep(Math.sin(angle),.08,.74))
- sun.intensity=mix(mix(.31,2.86,day)*(1-storm*.72),1.45,inside?.78:0)+bolt*2
- hemi.intensity=inside?2.22:mix(.46,1.12,day)-storm*.16+bolt*1.31
- hemi.color.set(inside?0xfff5dc:0xe0edff).lerp(cold,inside?0:night*.84)
- scene.environmentIntensity=inside?.65:.12+.26*day
- scene.fog.color.copy(fogDark).lerp(fogDay,day).lerp(new T.Color(0x677789),storm*.48)
- scene.fog.density=mix(scene.fog.density,inside?.004:kind===4?.026:.0042+.005*storm,damp)
+ sun.intensity=mix(mix(.36,3.32,day)*(1-storm*.62),1.45,inside?.78:0)+bolt*2
+ hemi.intensity=inside?2.1:mix(.44,1.02,day)-storm*.12+bolt*1.31
+ hemi.color.set(inside?0xfff5dc:0xd9ecff).lerp(cold,inside?0:night*.84)
+ scene.environmentIntensity=inside?.68:.18+.42*day
+ scene.fog.color.copy(fogDark).lerp(new T.Color(0xc5ddf2),day).lerp(new T.Color(0x748599),storm*.42)
+ scene.fog.density=mix(scene.fog.density,inside?.0024:kind===4?.012:.00074+.0026*storm,damp)
  wetRoad=Math.max(wetRoad-dt*.016,ambience.rain);for(let material of roads)material.roughness=.91-.64*wetRoad
  for(let material of buildings){material.emissive.set(0xffbd6e);material.emissiveIntensity=outage?0:night*(material.emissiveMap?1.51:.084)}
  for(let [sprite,pool] of glow){sprite.visible=pool.visible=!outage&&night>.06&&sprite.position.distanceToSquared(camera.position)<13000;mat.opacity=night}

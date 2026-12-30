@@ -1,31 +1,143 @@
 <style>
-:root{--y:#ffd547;--paper:#fffaf0;--ink:#0c1520}
-body{background:#0c1623;font-family:'Segoe UI',sans-serif}
-/* Console-grade Live 3D Main Menu (no static AI image backdrop) */
-#menu{background:linear-gradient(96deg,#060b16f0 0%,#08101fd4 26%,#0a142668 46%,transparent 68%),linear-gradient(0deg,#050a14e6 0%,transparent 22%,transparent 84%,#050a14c8 100%);padding-left:5.8vw;box-shadow:inset 0 18px #050911,inset 0 -18px #050911}
-#menu .stamp{top:4.8%;font-size:14px;background:#091220d8;border:1px solid #ffd54738;border-left:4px solid var(--y);padding:7px 16px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);letter-spacing:2.6px}
-#menu .tag{letter-spacing:4.5px;font-size:clamp(12px,1.05vw,20px);text-shadow:0 2px 12px #000}
-#menu h1{font-size:min(12vw,18vh);margin:1.4vh 0 4vh -.025em;line-height:.8;filter:drop-shadow(0 12px 28px #040810eb)}
-#menu h1 span{letter-spacing:.022em;background:linear-gradient(180deg,#ffea8c,#ffae29);-webkit-background-clip:text;color:transparent;text-shadow:none}
+:root{--y:#ffd547;--c:#57f5dd;--r:#ff5947;--paper:#fffaf0;--ink:#090f1a}
+
+/* === AAA LIVE 3D MAIN MENU === */
+#menu{background:linear-gradient(100deg,#050a14f6 0%,#08101fd8 28%,#0a142648 48%,transparent 72%),linear-gradient(0deg,#040812e8 0%,transparent 18%,transparent 85%,#040812cc 100%);padding:4.2vh 5.4vw;display:flex;flex-direction:column;justify-content:space-between;animation:menuReveal .55s ease-out}
+@keyframes menuReveal{from{opacity:0}to{opacity:1}}
+.mHeader{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+#menu .stamp{font-size:14px;background:#070f1ee0;border:1px solid #ffd54744;border-left:4px solid var(--y);padding:7px 16px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);letter-spacing:2.6px}
+#menu .rightMark{text-align:right;font:15px BC;letter-spacing:2px;background:#070f1ee0;padding:8px 18px;border:1px solid #57f5dd33;border-right:4px solid var(--c);clip-path:polygon(4% 0,100% 0,100% 100%,0 100%)}
+#menu .rightMark b{display:inline-block;width:8px;height:8px;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:50%;margin-right:8px}
+#menu .rightMark small{display:block;font:700 10px 'Segoe UI';letter-spacing:1.8px;margin-top:3px;color:#b7cde0}
+.mBody{display:flex;flex-direction:column;align-items:flex-start;margin:auto 0}
+#menu h1{font:400 min(11.5vw,16.8vh)/.8 BC;transform:skewX(-8deg);letter-spacing:-.035em;margin:1.2vh 0 1.8vh -.02em;filter:drop-shadow(0 12px 26px #030710f0)}
+#menu h1 span{display:block;font-size:.58em;margin-top:.06em;background:linear-gradient(180deg,#ffea8c,#ffae29);-webkit-background-clip:text;color:transparent}
+.mPills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2.8vh}
+.mPills span{font:700 10px 'Segoe UI';letter-spacing:1.4px;padding:4px 10px;background:#091324e0;border:1px solid #ffffff20;border-left:3px solid var(--c);color:#d7eaf8}
 #menu .navLine{display:flex;flex-direction:column;gap:5px}
-#menu .navLine button{position:relative;clip-path:polygon(0 0,97% 0,100% 100%,0 100%);width:min(27vw,365px);min-width:252px;display:flex;justify-content:flex-start;align-items:center;height:clamp(38px,5.6vh,58px);padding:0 18px;border:0;border-left:4px solid #ffd54766;margin:0;gap:16px;background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(90deg,#081120e0,#0c1a3090);font:clamp(17px,1.6vw,29px) BC;letter-spacing:1px;color:#fdf8ee;transition:background .16s,transform .16s,box-shadow .16s}
-#menu .navLine button small{font:800 11px 'Segoe UI';opacity:.72;letter-spacing:1.2px;color:#7ff0d8}
-#menu .navLine button:hover,#menu .navLine button:focus-visible,#menu .navLine button.sel{background:linear-gradient(98deg,#ffd952,#ffa926);border-left-color:#fff;box-shadow:0 8px 26px #ffae2944;transform:translateX(10px);color:#0b1320}
-#menu .navLine button:hover small,#menu .navLine button.sel small{color:#0b1320;opacity:.85}
-#menu .navLine button.sel:after{content:'▸';font:26px BC;margin-left:auto;margin-right:10px}
-#menu footer{bottom:4%;font:13px BC;letter-spacing:1.8px}
-#menu footer span:first-child{background:#08101fd4;padding:6px 15px;border-left:3px solid #5ff0d2;clip-path:polygon(0 0,97% 0,100% 100%,0 100%)}
-#menu footer span:last-child{font-size:20px;color:#ffe699;text-shadow:0 3px 12px #000}
-#menu .rightMark{position:absolute;right:3.8%;top:4.8%;text-align:right;font:16px BC;letter-spacing:2.2px;text-shadow:var(--shadow);background:#081120d4;padding:10px 18px;border-right:4px solid #5ff0d2;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%)}
-#menu .rightMark b{display:inline-block;width:8px;height:8px;background:#52f2c8;box-shadow:0 0 10px #52f2c8;border-radius:50%;margin-right:9px}
-#menu .rightMark small{display:block;font:700 10px 'Segoe UI';letter-spacing:1.8px;margin-top:4px;color:#c9d8e8}
-#menu .navLine [hidden]{display:none!important}
-#load{background:linear-gradient(0deg,#060c18f0 0%,#060c1858 55%,#060c18b8 100%),url(KEYART_IMG) center/cover no-repeat;font:34px BC;text-shadow:0 4px 18px #000}
-#load span{background:#08111fe0;padding:18px 34px;border-left:4px solid var(--y);clip-path:polygon(0 0,97% 0,100% 100%,3% 100%)}
-#load span:after{content:'';display:block;margin-top:15px;height:4px;background:linear-gradient(90deg,#ffd547,#57f5dd);transform-origin:left;animation:loadbar 2.5s ease-out forwards}
+#menu .navLine button{position:relative;clip-path:polygon(0 0,97% 0,100% 100%,0 100%);width:min(26vw,356px);min-width:248px;display:flex;justify-content:flex-start;align-items:center;height:clamp(38px,5.4vh,54px);padding:0 18px;border:0;border-left:4px solid #ffd54766;gap:14px;background:linear-gradient(90deg,#081122e6,#0d1b3296);font:clamp(16px,1.5vw,26px) BC;letter-spacing:1.1px;color:#fdf8ee}
+#menu .navLine button small{font:800 11px 'Segoe UI';color:var(--c);letter-spacing:1.2px}
+#menu .navLine button:hover,#menu .navLine button.sel{background:linear-gradient(98deg,#ffd952,#ffa926);border-left-color:#fff;box-shadow:0 8px 26px #ffae2944;transform:translateX(10px);color:#09111e}
+#menu .navLine button:hover small,#menu .navLine button.sel small{color:#09111e}
+#menu .navLine button.sel:after{content:'▸';font:24px BC;margin-left:auto;margin-right:8px}
+#menu footer{display:flex;justify-content:space-between;align-items:center;width:100%;font:12px BC;letter-spacing:1.6px}
+#menu footer span:first-child{background:#070f1ee0;padding:7px 14px;border-left:3px solid var(--c)}
+#menu footer span:last-child{font:700 16px BC;color:#ffe699;letter-spacing:2.4px}
+
+/* === AUTHENTIC GTA V STYLE ANIMATED PAUSE MENU === */
+#pauseScreen{z-index:26;background:rgba(7,9,13,.91);backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:2.6vh 4.2vw 2vh;gap:0;animation:gvPanelIn .24s cubic-bezier(.16,1,.3,1) both}
+@keyframes gvPanelIn{from{opacity:0;transform:scale(.978) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gvTabSwap{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.gvSwap{animation:gvTabSwap .22s cubic-bezier(.16,1,.3,1) both}
+.gvHead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.2vh}
+.gvTitle b{display:block;font:400 44px/.92 BC;letter-spacing:1.2px;color:#fff}
+.gvTitle small{display:block;font:600 13px 'Segoe UI';color:#a3aebc;margin-top:4px;letter-spacing:.4px}
+.gvProfile{display:flex;align-items:center;gap:12px}
+.gvMoney{text-align:right;line-height:1.15}
+.gvMoney b{display:block;font:20px BC;letter-spacing:1px;color:#fff}
+.gvMoney span{display:block;font:800 17px 'Segoe UI';color:#67d680}
+.gvMoney small{display:block;font:700 12px 'Segoe UI';color:#9aa7b8}
+.gvProfile img{width:54px;height:54px;object-fit:cover;border:1px solid #ffffff38;background:#141922}
+.gvTabs{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:12px}
+.gvTabs button{padding:11px 6px;text-align:center;font:17px/1 BC;letter-spacing:1.3px;background:#0b0e13eb;color:#c2cbd6;border-top:4px solid transparent;transition:background .16s cubic-bezier(.16,1,.3,1),color .16s,border-color .16s,transform .14s}
+.gvTabs button:hover{background:#1a1f28;color:#fff;transform:translateY(-1px)}
+.gvTabs button.on{background:#ffffff;color:#0a0c10;border-top-color:#2d8cff}
+.gvBody{flex:1;min-height:0;display:flex;flex-direction:column}
+/* Inline Live GTA V Settings inside Pause Menu */
+.gvOptsList{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.gvOptRow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 14px;background:rgba(255,255,255,.035);border-bottom:1px solid #ffffff0f;font:600 13.5px 'Segoe UI';color:#e4ecf4;transition:background .14s}
+.gvOptRow:hover{background:rgba(255,255,255,.08)}
+.gvOptRow b{color:#5aa9ff;font-weight:800;margin-left:8px}
+.gvCycle{padding:7px 14px;font:15px BC;letter-spacing:.9px;background:#19202b;color:#fff;min-width:190px;text-align:center;border:1px solid #ffffff1c;transition:background .14s,color .14s,transform .12s}
+.gvCycle:hover{background:#fff;color:#0a0d12;transform:scale(1.02)}
+.gvSlider{width:220px;accent-color:#2d8cff;cursor:pointer;height:6px}
+/* GTA V Full-Bleed Map Tab */
+.gvMapLayout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 296px;gap:2px}
+.gvMapStage{position:relative;background:#0a1118;overflow:hidden;border:1px solid #ffffff16}
+#gvMapCanvas{width:100%;height:100%;display:block;cursor:grab}
+#gvMapCanvas:active{cursor:grabbing}
+.gvMapTopHud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.gvMapTopHud span{background:rgba(8,10,14,.86);padding:6px 12px;font:700 12px 'Segoe UI';color:#d7e5f2;letter-spacing:1px;border-left:3px solid #2d8cff}
+.gvMapTopHud div{display:flex;gap:3px;pointer-events:auto}
+.gvMapTopHud button{padding:6px 11px;font:14px BC;background:rgba(8,10,14,.88);color:#e4ecf4;border:1px solid #ffffff22}
+.gvMapTopHud button:hover{background:#fff;color:#0a0c10}
+.gvMapBotHud{position:absolute;left:10px;bottom:10px;background:rgba(8,10,14,.84);padding:5px 12px;font:600 12px 'Segoe UI';color:#bac7d6;pointer-events:none}
+.gvLegend{background:rgba(10,12,16,.92);display:flex;flex-direction:column;min-height:0;border:1px solid #ffffff14}
+.gvLegHead{padding:11px 14px;font:16px BC;letter-spacing:1.3px;background:#07090d;color:#fff;border-bottom:2px solid #2d8cff}
+.gvLegList{flex:1;overflow:auto;scrollbar-width:thin}
+.gvLegRow{width:100%;display:flex;align-items:center;gap:10px;padding:9px 14px;font:600 13px 'Segoe UI';background:transparent;color:#d6dee8;border-bottom:1px solid #ffffff0d}
+.gvLegRow i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.gvLegRow b{margin-left:auto;font:700 11px 'Segoe UI';color:#8f9dad}
+.gvLegRow:hover,.gvLegRow.on{background:#ffffff;color:#0a0c10}
+.gvLegRow:hover b,.gvLegRow.on b{color:#26303d}
+.gvLegFoot{padding:10px;border-top:1px solid #ffffff18;display:flex;flex-direction:column;gap:6px;background:#080a0e}
+.gvHint{font:600 12px 'Segoe UI';color:#8f9dad;text-align:center;padding:4px}
+/* GTA V Classic Two-Pane List + Right Detail Panel */
+.gvSplit{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr;gap:3px}
+.gvList{background:rgba(10,12,16,.92);overflow:auto;display:flex;flex-direction:column;border:1px solid #ffffff14}
+.gvRow{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font:600 14px 'Segoe UI';background:transparent;color:#e0e6ee;border-bottom:1px solid #ffffff0d;transition:background .14s,color .14s,padding-left .16s cubic-bezier(.16,1,.3,1)}
+.gvRow b{font:700 12px 'Segoe UI';color:#8fa0b3;letter-spacing:.4px}
+.gvRow:hover,.gvRow.on{background:#ffffff;color:#0a0c10;padding-left:22px}
+.gvRow:hover b,.gvRow.on b{color:#111}
+.gvDetail{background:rgba(11,14,19,.92);border:1px solid #ffffff14;border-top:3px solid #2d8cff;padding:18px 26px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.gvDetTag{font:700 11px 'Segoe UI';letter-spacing:1.8px;color:#5aa9ff}
+.gvDetail h3{font:400 34px/1 BC;letter-spacing:.6px;color:#fff}
+.gvDetail p{font:500 14px/1.55 'Segoe UI';color:#c5d0dc;max-width:640px}
+.gvMetaGrid{display:grid;grid-template-columns:repeat(3,minmax(0,180px));gap:10px;padding:12px 0;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
+.gvMetaGrid small{display:block;font:700 10px 'Segoe UI';letter-spacing:1.2px;color:#8a98a8}
+.gvMetaGrid b{display:block;font:22px BC;color:#fff;margin-top:2px}
+.gvHeroTop{display:flex;gap:18px;align-items:center}
+.gvHeroTop img{width:108px;height:108px;object-fit:cover;border:2px solid #ffffff30}
+.gvStats{display:flex;flex-direction:column;gap:9px;max-width:440px;margin:4px 0}
+.gvStat{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:12px;font:700 11px 'Segoe UI';letter-spacing:1px;color:#c2ccd8}
+.gvSegs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.gvSegs i{height:7px;background:#ffffff1e;display:block}
+.gvSegs b{height:100%;background:#3ea0ff;display:block}
+.gvDetBtns{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.gvDetBtns button,.gvLegFoot button{padding:10px 20px;font:16px BC;letter-spacing:1px;background:#19202b;color:#fff;text-align:center}
+.gvDetBtns button:hover,.gvLegFoot button:hover{background:#2d8cff;color:#fff}
+.gvDetBtns .gvPrimary,.gvLegFoot .gvPrimary{background:#ffffff;color:#0a0c10}
+.gvDetBtns .gvPrimary:hover,.gvLegFoot .gvPrimary:hover{background:#2d8cff;color:#fff}
+.gvFoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 14px;background:rgba(8,10,14,.92);font:13px BC;letter-spacing:1.3px;color:#b8c4d2}
+.gvResumeBtn{padding:6px 16px;font:14px BC;background:#fff;color:#0a0c10}
+.gvResumeBtn:hover{background:#2d8cff;color:#fff}
+
+/* === AUTHENTIC GTA V FULL-SCREEN POLATLI MAP === */
+#mapLayer{z-index:25;background:rgba(7,9,13,.94);display:flex;flex-direction:column;padding:2.2vh 3vw;gap:10px;backdrop-filter:blur(10px);animation:gvPanelIn .24s cubic-bezier(.16,1,.3,1) both}
+.mapHead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2d8cff;padding-bottom:8px}
+.mhLeft{display:flex;align-items:baseline;gap:14px}
+.mhLeft b{font:34px/.92 BC;letter-spacing:1.2px;color:#fff}
+#mapGps{font:700 12px 'Segoe UI';letter-spacing:1.1px;color:#9eb3c8}
+.mhCtrl{display:flex;gap:3px;align-items:center}
+.mhCtrl button{padding:7px 14px;font:15px BC;background:#121720;color:#d6e0ea;border:1px solid #ffffff1c}
+.mhCtrl button.on{background:#2d8cff;color:#fff;border-color:#2d8cff}
+.mhCtrl button.play{background:#fff;color:#0a0d12}
+.mapBody{flex:1;display:grid;grid-template-columns:1fr min(312px,27vw);gap:3px;min-height:0}
+.mapCanvasWrap{position:relative;border:1px solid #ffffff1a;background:#313840;overflow:hidden}
+#map{width:100%;height:100%;display:block;cursor:grab}
+#map:active{cursor:grabbing}
+.mapLegend{position:absolute;left:10px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;background:rgba(8,10,14,.86);padding:5px 12px;border-left:3px solid #2d8cff;font:600 11px 'Segoe UI';color:#cbd6e2;pointer-events:none}
+#mapLayer aside{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden;background:rgba(10,12,16,.92);border:1px solid #ffffff14;padding:8px}
+.mapFilters{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.mapFilters button{padding:7px 4px;font:13px BC;text-align:center;background:#141922;color:#b2c0cf;letter-spacing:.7px}
+.mapFilters button.on,.mapFilters button:hover{background:#fff;color:#0a0d12}
+.mapMissionBox{background:#121720;border-left:3px solid #ffd547;padding:8px 10px}
+#mapLayer #mapText{font:600 13px 'Segoe UI';color:#e4eef7;margin-top:3px}
+#poiList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:0;scrollbar-width:thin}
+#poiList button{flex-shrink:0;margin:0;background:transparent;font:600 13px/1.3 'Segoe UI';padding:9px 10px;letter-spacing:0;border-bottom:1px solid #ffffff0d;border-left:3px solid var(--tone);color:#d7dfe8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#poiList button.active,#poiList button:hover{background:#fff;color:#0a0d12}
+.mapBtns{display:flex;flex-direction:column;gap:4px;padding-top:4px}
+.mapBtns button{width:100%;font:15px BC;padding:9px 14px;text-align:center;background:#19202b;color:#fff}
+.mapBtns button:hover{background:#2d8cff;color:#fff}
+#travel{background:#fff;color:#0a0d12}
+
+/* === SLEEK MINIMAL STUDIO PRELOADER & FEWARE SPLASH (NO AI PHOTO) === */
+#load{background:radial-gradient(ellipse at 50% 48%,#121a28 0%,#06080d 72%);font:22px BC;letter-spacing:4px;color:#d6e2f0}
+#load span{padding:14px 28px;border-left:3px solid var(--y);background:rgba(10,14,22,.85)}
+#load span:after{content:'';display:block;margin-top:12px;height:3px;background:linear-gradient(90deg,#ffd547,#2d8cff);transform-origin:left;animation:loadbar 1.6s ease-out forwards}
+@keyframes loadbar{from{transform:scaleX(.04)}to{transform:scaleX(.95)}}
 #splash{z-index:45;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#18253a 0%,#070c16 56%,#03050a 100%);cursor:pointer;opacity:0;transition:opacity .7s ease}
-#splash.in{opacity:1}
-#splash.out{opacity:0}
+#splash.in{opacity:1}#splash.out{opacity:0}
 .spWrap{display:flex;flex-direction:column;align-items:center;text-align:center;transform:scale(.94);transition:transform 2.4s cubic-bezier(.16,.84,.44,1)}
 #splash.in .spWrap{transform:scale(1.03)}
 .spMark{margin-bottom:18px;transform:scale(1.45);filter:drop-shadow(0 0 18px #ffcd3988)}
@@ -34,162 +146,167 @@ body{background:#0c1623;font-family:'Segoe UI',sans-serif}
 #splash.in .spLine{width:min(320px,56vw)}
 .spSub{font:clamp(22px,3vw,42px) BC;letter-spacing:.52em;padding-left:.52em;color:#ffd547;text-shadow:0 4px 18px #000}
 .spNote{margin-top:28px;font:600 12px 'Segoe UI';letter-spacing:.45em;padding-left:.45em;color:#a8bed4;opacity:.78}
-#menu{animation:menuReveal .65s ease-out}
-@keyframes menuReveal{from{opacity:0}to{opacity:1}}
-@keyframes loadbar{from{transform:scaleX(.04)}to{transform:scaleX(.93)}}
-#modal{background:linear-gradient(96deg,#060b16f5 0%,#0b1425d8 36%,#0c152470 72%,transparent);justify-content:flex-start;padding-left:6%;backdrop-filter:blur(10px) saturate(.82)}
-#box{width:min(580px,88vw);background:repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px);border:0;box-shadow:none;padding:16px 12px}
-#box h2{font-style:italic;letter-spacing:-1px;font-size:clamp(38px,4.8vw,68px);text-shadow:0 6px 20px #000}
-#box button{font-size:clamp(16px,1.4vw,25px);background:linear-gradient(90deg,#0b1526dc,#101f36a0);border-left:4px solid #ffd54755;clip-path:polygon(0 0,98% 0,100% 100%,0 100%);margin-top:5px;padding:11px 18px;transition:all .14s}
-#box button:hover,#box button.sel,#box button:focus-visible{background:linear-gradient(98deg,#ffd952,#ffa926);color:#0b1320;border-left-color:#fff;transform:translateX(8px)}
-#box button.play:not(.sel):not(:hover){color:white;background:linear-gradient(90deg,#0d192de0,#13243ea8)}
-#box button.sel{border-color:#fff4a3}
-#box .row{padding:5px 0}
-#prefs{padding:6vh 7vw;background:linear-gradient(115deg,#0b1627f7,#101e31e3);backdrop-filter:blur(12px);overflow:auto}
-#prefs h2,#mapLayer h2{font-size:clamp(39px,5vw,84px);font-style:italic;letter-spacing:-1px}
-#prefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6vw}
-#prefGrid h3{font:20px BC;color:var(--y);letter-spacing:1.5px;padding:0 0 12px}
-#prefs .pref{height:clamp(42px,7.2vh,85px);font-size:clamp(14px,1.12vw,22px);border-top:1px solid #8391a240;display:flex;align-items:center;justify-content:space-between}
-#prefs button,#mapLayer button{padding:8px 16px;font-size:18px}
-#prefs .pref button{background:transparent;text-align:right;letter-spacing:.7px;color:#ffdd76;font-size:clamp(16px,1.36vw,25px)}
-#prefs .pref button:hover{color:white}
+
+/* === SETTINGS OVERLAY === */
+#prefs{padding:5vh 6vw;background:linear-gradient(115deg,#070f1ef8,#0d1b30ea);backdrop-filter:blur(12px);overflow:auto;animation:gvPanelIn .24s cubic-bezier(.16,1,.3,1) both}
+#prefs h2{font-size:clamp(36px,4.5vw,72px);font-style:italic;letter-spacing:-1px}
+#prefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw}
+#prefGrid h3{font:19px BC;color:var(--y);letter-spacing:1.5px;padding:0 0 10px}
+#prefs .pref{height:clamp(40px,6.4vh,72px);font-size:clamp(14px,1.1vw,19px);border-top:1px solid #8391a235;display:flex;align-items:center;justify-content:space-between}
+#prefs .pref button{background:transparent;text-align:right;color:#ffdd76;font-size:clamp(15px,1.25vw,22px)}
 #prefs input{width:40%;accent-color:var(--y)}
-#prefs .bottomRow{margin-top:3vh;display:flex;gap:14px}
-#mapLayer{background:#091320ed;grid-template-columns:1fr min(23vw,380px);padding:4vh 4vw;backdrop-filter:blur(9px);gap:2.6vw}
-#map{background:#11212f;border:1px solid #56717d54;box-shadow:0 0 60px #0d1421;height:84vh}
-#mapLayer aside{max-height:91vh;overflow:auto;scrollbar-width:thin}
-#mapLayer p,#mapLayer aside p{font-size:13px;line-height:1.45;margin:8px 0 14px}
-#mapLayer h2{margin:4px 0 12px}
-#poiList{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:12px 0}
-#poiList button{margin:0;background:#192c3b;font:clamp(12px,1.02vw,18px) BC;padding:8px;letter-spacing:.1px;border-left:3px solid var(--tone)}
-#poiList button.active,#poiList button:hover{background:var(--tone);color:#10151e}
-#travel{background:#3bd5c0;color:var(--ink)}
-#mapLayer #mapText{color:#eaece8}
-#townSight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1;display:grid;place-items:center;border:2px solid white;border-left-color:transparent;border-right-color:transparent;border-radius:100%;filter:drop-shadow(0 1px 1px #000)}
+#prefs .bottomRow{margin-top:2.5vh;display:flex;gap:12px}
+
+/* === AUTHENTIC GTA V MINIMAL GAMEPLAY HUD === */
+#townSight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1;display:grid;place-items:center;border:2px solid white;border-left-color:transparent;border-right-color:transparent;border-radius:100%;filter:drop-shadow(0 1px 2px #000)}
 #townSight:after{content:'';height:4px;width:4px;border-radius:100%;background:white}
 #townSight.hit:after{width:15px;height:15px;clip-path:polygon(0 14%,14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%);background:#f84d31}
-#townAmmo{position:absolute;right:4%;bottom:6%;font:24px BC}
-#townAmmo b{font:48px BC;color:var(--y)}
-#wanted{position:absolute;right:3%;top:22%;font:25px BC;letter-spacing:1.3px;background:linear-gradient(90deg,#121f34f0,#291322ea);border-left:4px solid #ff3f4c;clip-path:polygon(0 0,100% 0,97% 100%,0 100%);padding:7px 18px 7px 14px;color:#ffe273;box-shadow:0 8px 24px #060d1899}
-#job{max-width:36%;clip-path:polygon(0 0,97% 0,100% 100%,0 100%);border-left:4px solid var(--y);background:linear-gradient(90deg,#081120e6,#0d1b30b0)}
-#time{font-size:28px;background:linear-gradient(120deg,#081120e0,#0c182cc8);padding:10px 18px;border-right:4px solid var(--y);clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);box-shadow:0 8px 24px #060d1877}
-#weatherText,#balance{font:15px BC;letter-spacing:1px}
-#weatherText{color:#d8edff;margin-bottom:2px}
-#balance{color:#79f4bf;margin-top:4px;font-size:20px}
-#hpWrap{height:6px;background:#1a2634cc;width:138px;margin:7px 0 0;transform:skewX(-16deg);overflow:hidden;border:1px solid #ffffff20}
-#hp{height:100%;background:linear-gradient(90deg,#39d89c,#7ef7cb);transition:width .27s}
-#vitalsRow{display:flex;gap:5px;width:138px;margin-top:4px;transform:skewX(-16deg)}
-#vitalsRow i{flex:1;height:4px;background:#1a2634cc;overflow:hidden;display:block}
-#vitalsRow b{display:block;height:100%;transition:width .35s}
-#enBar{background:linear-gradient(90deg,#f5b93b,#ffe17d)}
-#fdBar{background:linear-gradient(90deg,#4bc6f2,#8ce8ff)}
-#timed{top:21%}
-#toast{top:17.5%;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);background:#081222f0;border-bottom:3px solid var(--y);box-shadow:0 10px 28px #060d18aa}
-#radar{width:clamp(138px,14.2vw,252px);box-shadow:0 0 0 2px #ffd547aa,0 0 0 6px #07101ee6,0 10px 30px #060d1a88}
-#street{left:calc(3% + clamp(138px,14.2vw,252px) + 16px);bottom:5%;background:linear-gradient(90deg,#081120e0,#0c1a2ec0);padding:9px 18px 9px 14px;border-left:4px solid #5ff0d2;clip-path:polygon(0 0,96% 0,100% 100%,0 100%);box-shadow:0 8px 24px #060d1866}
-#action{bottom:10.5%;background:#081120f0;border-left:4px solid var(--y);clip-path:polygon(0 0,98% 0,100% 100%,2% 100%);padding:8px 20px 8px 12px;box-shadow:0 8px 24px #050c1888}
-#speed{background:linear-gradient(120deg,#081120e8,#101d32d0);padding:10px 20px 12px;border-right:4px solid var(--y);clip-path:polygon(6% 0,100% 0,100% 100%,0 100%);box-shadow:0 10px 28px #050c1888}
-@media(max-height:690px){#menu h1{margin-bottom:3vh}#menu .navLine button{height:5.6vh}#mapLayer aside button{font-size:14px;padding:5px}#box button{padding:7px 15px}#prefs{padding:4vh 6vw}#menu footer{bottom:2%}}
-@media(max-height:600px){
- #street{display:block;left:calc(3% + clamp(138px,15vw,305px) / 2);transform:translateX(-50%);bottom:1%;font-size:0}
- #street small{display:none}
- #wanted{top:28%}
- #hpWrap{height:6px;box-shadow:0 1px 4px #07101b}
-}
-</style>
-<section id="prefs" class="layer" hidden><div class="tag">HAVVA &nbsp; / &nbsp; POLATLI</div><h2>AYARLAR</h2><div id="prefGrid"></div><div class="bottomRow"><button id="prefsBack" class="play">GERİ DÖN &nbsp; [ ESC ]</button><button id="fullscreen">TAM EKRAN &nbsp; [ F11 ]</button></div></section>
+#townAmmo{position:absolute;right:2.4%;top:23.6%;font:20px BC;color:#fff;text-align:right;text-shadow:0 2px 8px #000,0 0 2px #000}
+#townAmmo b{font:30px BC;color:#fff}
+#wanted{position:absolute;right:2.4%;top:14.6%;font:22px BC;letter-spacing:1.8px;color:#fff;text-align:right;text-shadow:0 2px 10px #000,0 0 3px #000;animation:wantedFlash .75s infinite alternate}
+@keyframes wantedFlash{from{color:#fff}to{color:#ff5464}}
+.spMeta{font:700 11px 'Segoe UI';letter-spacing:1px;color:#b8c6d6;display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.spNitro{height:3px;background:rgba(255,255,255,.18);margin-top:3px;overflow:hidden}
+.spNitro i{display:block;height:100%;background:#3fa9f5}
+#stuntBanner{position:absolute;top:22%;left:50%;transform:translateX(-50%);font:italic 30px BC;letter-spacing:1.4px;padding:8px 26px;background:rgba(8,10,14,.9);border-bottom:3px solid var(--y);color:var(--y);box-shadow:0 12px 32px rgba(0,0,0,.75);animation:show .2s ease-out}
+#life{display:none}
+#duoHint{position:fixed;right:2.4%;bottom:2.8%;z-index:10;pointer-events:none;display:flex;align-items:center;gap:7px;background:rgba(8,10,14,.74);padding:5px 12px 5px 6px;border-right:2px solid #ffffffaa;font:12px BC;letter-spacing:.7px;color:#e6eef6}
+#duoHint img{width:26px;height:26px;object-fit:cover;border:1px solid #ffffffaa}
+#duoHint img+img{margin-left:-8px}
+.mobile #radarWrap{width:min(28vh,19vw);left:2.4%;top:4%;bottom:auto}
+.mobile #street{display:none}
 
-<style>
-#phone{display:flex;justify-content:flex-end;align-items:center;padding:3vh 5vw;background:linear-gradient(90deg,transparent 20%,#0712239c);animation:dial .25s ease-out}
-@keyframes dial{from{opacity:0;transform:translateY(10vh)}}
-#device{border:6px solid #0c0e14;background:#f8faf9;color:#112128;box-shadow:0 0 0 2px #77858b,0 25px 58px #07101db0;border-radius:40px;display:flex;flex-direction:column;overflow:hidden;width:clamp(291px,37vh,420px);height:min(88vh,812px);font:600 clamp(13px,1.6vh,17px) 'Segoe UI'}
-#device>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:13px 24px 8px;font-size:.9em}
-#device u{width:30%;height:19px;border-radius:22px;background:#070911}
-#display{flex:1;overflow:auto;padding:0 16px 8px;scrollbar-width:thin}
+/* === DARK-GLASS SMARTPHONE & POLATLI EMLAK 06 === */
+#phone{z-index:24;display:flex;justify-content:flex-end;align-items:center;padding:3vh 4vw;background:linear-gradient(90deg,transparent 24%,#050b1699);animation:dial .22s ease-out}
+@keyframes dial{from{opacity:0;transform:translateY(8vh)}}
+#device{border:6px solid #090c12;background:#0d1522;color:#f4f8fc;box-shadow:0 0 0 2px #47586c,0 26px 64px #02050dcc;border-radius:38px;display:flex;flex-direction:column;overflow:hidden;width:clamp(306px,39vh,425px);height:min(89vh,810px);font:600 clamp(13px,1.55vh,16px) 'Segoe UI'}
+#device>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;font-size:.86em;color:#9eb5cb}
+#device u{width:30%;height:18px;border-radius:20px;background:#04060b}
+#display{flex:1;overflow:auto;padding:0 15px 10px;scrollbar-width:thin}
 #device button{font:inherit;color:inherit;background:none;letter-spacing:0;padding:0;display:flex;width:100%;align-items:center;gap:10px;margin:0;border-radius:12px}
-#device svg{width:21px;height:21px}
-#display header{display:flex;align-items:center;gap:9px;padding:9px 0 15px;font-size:1.37em;font-weight:800;letter-spacing:-.6px;position:sticky;top:0;background:#f8faf9;z-index:1}
-#display header button{width:auto}
-#display b{font-size:.68em;margin-left:auto;color:#11694d;background:#d8f4e7;padding:4px 10px;border-radius:20px}
-#display h4{font-size:.77em;letter-spacing:1.5px;margin:20px 0 11px;color:#60727e}
-#display h3{margin:0;font-size:1.4em}
-#display p{line-height:1.48;color:#4b6270;font-size:.92em;margin:6px 0 15px}
-#display .gps{overflow:hidden;border-radius:19px;background:#162a36;color:#fff}
+#device svg{width:20px;height:20px}
+#display header{display:flex;align-items:center;gap:9px;padding:8px 0 12px;font-size:1.25em;font-weight:800;position:sticky;top:0;background:#0d1522;z-index:2;border-bottom:1px solid #ffffff14;margin-bottom:10px}
+#display header button{width:auto;color:var(--c)}
+#display b{font-size:.72em;margin-left:auto;color:#08161a;background:#5ef5cb;padding:4px 10px;border-radius:20px;font-weight:800}
+#display h4{font-size:.76em;letter-spacing:1.4px;margin:14px 0 8px;color:#8fa6bc}
+#display p{line-height:1.45;color:#a9bfd4;font-size:.88em;margin:4px 0 12px}
+#display .gps{overflow:hidden;border-radius:16px;background:#122230;border:1px solid #ffffff18;margin-bottom:12px}
 .gps canvas{width:100%;display:block}
-#display .gps div{display:flex;align-items:center;background:#11202b;gap:6px;padding:10px 9px;font-size:.9em}
-#display .gps svg{color:#52e8bb}
-#display .apps{display:flex;gap:4px}
-#display .apps button{flex-direction:column;font-size:.9em;gap:7px;padding:7px 0}
-#display i{width:37px;height:37px;flex-shrink:0;display:grid;place-items:center;color:#166554;background:#ddefe9;border-radius:12px}
-#display .apps i{width:clamp(53px,7.7vh,79px);height:clamp(53px,7.7vh,79px);color:white;background:#0c1015;border-radius:25%;font:600 19px 'Segoe UI';letter-spacing:-1px}
-#display .apps button:nth-child(2) i{background:#fecc3e;color:#352313}
-#display .apps button:last-child i{background:#08715f}
-#display .apps svg{width:52%;height:52%}
-#display>button{padding:11px 6px;border-bottom:1px solid #dfe5e6}
-#display button:hover{background:#e5edee}
-#display strong{margin-left:auto;font-size:.87em;white-space:nowrap}
-#display small{display:block;color:#667984;font-size:.83em}
-#display article{background:#e1eee9;margin:10px 0;border-radius:12px;padding:12px}
-#display article button{color:#9d3e2d;margin-top:5px;font-size:.9em}
-#display .book{background:#101d23;color:white;justify-content:center;padding:14px;font-weight:700}
-#display .book:hover{background:#275944}
-#device #homeBar{margin:10px auto 12px;width:34%;height:5px;background:#121e25}
-#cellWarning{margin:0 18px;color:#9d3830;font-size:.95em}
+#display .gps div{display:flex;align-items:center;background:#0a1520;gap:6px;padding:8px 10px;font-size:.86em;color:#d6e8f5}
+#display .gps svg{color:var(--c)}
+.appGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;margin:6px 0 12px}
+.appGrid button{flex-direction:column;font-size:.82em;gap:5px;padding:6px 2px;color:#e6f0fa}
+.appGrid button:hover{background:#18273e}
+.appGrid i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;font:800 15px 'Segoe UI';box-shadow:0 6px 14px #00000055}
+.appGrid svg{width:26px;height:26px}
+#display>button{padding:10px 8px;border-bottom:1px solid #ffffff12}
+#display>button:hover{background:#16253b}
+#display>button i{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;color:var(--c);background:#15273d;border-radius:10px}
+#display strong{margin-left:auto;font-size:.85em;color:var(--y);white-space:nowrap}
+#display small{display:block;color:#8da4b8;font-size:.82em}
+#display article{background:#14283b;margin:8px 0;border-radius:12px;padding:10px;border-left:3px solid var(--c)}
+#display article button{color:#ff796b;margin-top:5px;font-size:.88em}
+#display .book,#display .daily{background:linear-gradient(95deg,#ffd547,#ffaa29);color:#09111e;padding:12px;justify-content:center;font-weight:800;border-radius:12px}
+#display .daily:hover,#display .book:hover{background:#fff}
+.propCard{background:#132033;border:1px solid #ffffff1a;border-left:4px solid var(--y);border-radius:12px;padding:11px;margin-bottom:10px}
+.propCard.owned{border-left-color:var(--c)}
+.propTop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.propTop strong{margin:0;color:#fff;font-size:1em}
+.propBadge{font-size:.76em;font-weight:800;padding:3px 8px;border-radius:8px;background:#ffd547;color:#0a1220}
+.propCard.owned .propBadge{background:#57f5dd;color:#08161a}
+.propSub{font-size:.8em;color:var(--c);margin-bottom:4px}
+.propDesc{font-size:.82em;color:#b2c7da;line-height:1.38;margin-bottom:8px}
+.propBtns{display:flex;gap:6px}
+#device .pBtn{justify-content:center;padding:7px 8px;font-size:.82em;font-weight:700;background:#1e314b;color:#fff;border-radius:8px}
+#device .pBtn.buy{background:var(--y);color:#09111e}
+#device .pBtn.go{background:var(--c);color:#08141c}
+#device #homeBar{margin:8px auto 10px;width:36%;height:5px;background:#44566a;border-radius:4px}
+#cellWarning{margin:0 16px;color:#ff7866;font-size:.9em}
 #pickup{position:absolute;transform:translate(-50%,-100%);background:#73f6d7;color:#0c2023;padding:4px 9px;box-shadow:0 3px 14px #0d1d28aa;font:17px BC;text-shadow:none}
-#pickup:after{content:"";position:absolute;left:calc(50% - 7px);top:99%;border:7px solid transparent;border-top-color:#73f6d7}
-#dispatch{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);border-left:4px solid #70ebc8;background:#0b1925ec;padding:9px 16px;font:17px BC;letter-spacing:.6px;white-space:nowrap}
-@media(max-height:650px){#dispatch{font-size:14px;bottom:3%;padding:5px 10px}#device{height:94vh}}
-</style>
-<section class="layer" id="phone" hidden><div id="device"><div><span id="cellTime"></span><u></u><span>5G ▰</span></div><div id="display"></div><div id="cellWarning"></div><button id="homeBar" aria-label="Telefonu kapat"></button></div></section>
-<style>
-#life{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);font:14px BC;letter-spacing:.6px;background:#0a1424cf;backdrop-filter:blur(10px);padding:6px 15px;border-radius:999px;border:1px solid #ffffff1c;border-bottom:2px solid #5ff0d2;white-space:nowrap;box-shadow:0 6px 20px #060d1877}
-.shelf{height:65px;background:radial-gradient(ellipse at top,#ffdb7d85,transparent),repeating-linear-gradient(90deg,#6b3e25 0 10px,#a43f3b 11px 27px,#416378 28px 46px,#edcf97 47px 58px);border:6px solid #714e3c}
-#display .daily{background:#152830;color:white;padding:12px;justify-content:center;margin-top:14px}
-#display .daily:hover{background:#326152}
-#switchBanner{position:fixed;right:4%;bottom:7%;z-index:18;pointer-events:none;background:linear-gradient(110deg,#091220ee,#132338dd);backdrop-filter:blur(12px);border:1px solid #ffffff20;border-left:5px solid var(--y);border-radius:10px;padding:12px 22px;box-shadow:0 12px 34px #060d18aa;animation:show .24s ease-out}
-#switchBanner .swTag{font:13px BC;letter-spacing:2.4px;color:#73f2d7}
-#switchBanner .swName{font:italic 44px/.95 BC;color:var(--y);letter-spacing:.6px;margin:2px 0}
-#switchBanner .swSub{font:600 13px 'Segoe UI';color:#e7eef4;opacity:.92}
-/* GTA 6 Dual-Protagonist Switcher & Meet Up HUD */
-#duoHint{position:fixed;right:3%;bottom:4.6%;z-index:10;pointer-events:none;display:flex;align-items:center;gap:8px;background:#081120df;padding:6px 14px 6px 8px;border-right:3px solid var(--y);clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);box-shadow:0 8px 24px #060d1888;font:13px BC;letter-spacing:.7px;color:#f3f7fb}
-#duoHint img{width:28px;height:28px;border-radius:6px;object-fit:cover;border:2px solid #ffffffcc}
-#duoHint img+img{margin-left:-9px;border-color:#5ff0d2}
-#duoHint img:nth-child(3){border-color:#ff6b4a}
-#duoHint kbd{padding:2px 6px;min-width:22px;font-size:11px;border-bottom-width:2px;background:#fff;color:#111927;border-color:#cbd4df}
-#radioHud{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:19;pointer-events:none;display:flex;align-items:center;gap:14px;background:linear-gradient(96deg,#07101ef2,#101d32e8);border-left:4px solid var(--rc,#6ef5d8);clip-path:polygon(0 0,98% 0,100% 100%,2% 100%);padding:9px 22px 9px 14px;box-shadow:0 12px 32px #050b16cc;animation:show .22s ease-out}
+#dispatch{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);border-left:4px solid #70ebc8;background:#0b1925ec;padding:8px 16px;font:16px BC;letter-spacing:.6px;white-space:nowrap}
+
+/* === GTA 6 3-CHARACTER SWITCHER & RADIO HUD === */
+#switchBanner{position:fixed;right:4%;bottom:7%;z-index:18;pointer-events:none;background:linear-gradient(110deg,#091220ee,#132338dd);border-left:5px solid var(--y);padding:12px 22px;box-shadow:0 12px 34px #060d18aa;animation:show .24s ease-out}
+#switchBanner .swTag{font:13px BC;letter-spacing:2.4px;color:var(--c)}
+#switchBanner .swName{font:italic 44px/.95 BC;color:var(--y);margin:2px 0}
+#switchBanner .swSub{font:600 13px 'Segoe UI';color:#e7eef4}
+#duoHint{position:fixed;right:2.4%;bottom:2.8%;z-index:10;pointer-events:none;display:flex;align-items:center;gap:7px;background:rgba(8,10,14,.78);padding:5px 12px 5px 7px;border-right:2px solid #ffffffbb;font:12px BC;letter-spacing:.7px;color:#e6eef6}
+#duoHint img{width:26px;height:26px;object-fit:cover;border:1px solid #ffffffaa}
+#duoHint img+img{margin-left:-8px}
+#radioHud{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:19;pointer-events:none;display:flex;align-items:center;gap:14px;background:linear-gradient(96deg,#07101ef2,#101d32e8);border-left:4px solid var(--rc,#6ef5d8);clip-path:polygon(0 0,98% 0,100% 100%,2% 100%);padding:9px 22px 9px 14px;box-shadow:0 12px 32px #050b16cc;animation:show .22s ease-out}
 #radFreq{font:italic 26px/1 BC;color:var(--rc,#6ef5d8);min-width:52px;text-align:center}
-#radMeta{display:flex;flex-direction:column;gap:2px}
-#radName{font:20px/1 BC;letter-spacing:1.1px;color:#fff}
-#radSub{font:600 12px 'Segoe UI';color:#c7d8e8}
+#radMeta{display:flex;flex-direction:column;gap:2px}#radName{font:20px/1 BC;letter-spacing:1.1px;color:#fff}#radSub{font:600 12px 'Segoe UI';color:#c7d8e8}
 .radEq{display:flex;align-items:flex-end;gap:3px;height:20px;margin-left:6px}
 .radEq i{width:3px;background:var(--rc,#6ef5d8);display:block;animation:eqBar .55s infinite alternate ease-in-out}
 .radEq i:nth-child(2){animation-delay:.15s}.radEq i:nth-child(3){animation-delay:.3s}.radEq i:nth-child(4){animation-delay:.45s}
 @keyframes eqBar{from{height:4px}to{height:19px}}
-#duoBeacon{position:absolute;transform:translate(-50%,-100%);background:linear-gradient(90deg,#5ff0d2,#72c6ff);color:#0b1924;padding:5px 12px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);box-shadow:0 4px 16px #071622aa;font:16px BC;letter-spacing:.5px;text-shadow:none;pointer-events:none}
+#duoBeacon{position:absolute;transform:translate(-50%,-100%);background:linear-gradient(90deg,#5ff0d2,#72c6ff);color:#0b1924;padding:5px 12px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);font:16px BC;text-shadow:none;pointer-events:none}
 #duoWheel{position:fixed;right:3.2%;bottom:4.2%;z-index:24;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto;animation:duoPop .14s ease-out forwards}
-@keyframes duoPop{from{opacity:.72;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes duoPop{from{opacity:.75;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .duoActions{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-right:4px}
-.duoAct{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px 6px;cursor:pointer;color:#fff;font:25px BC;letter-spacing:1.1px;text-shadow:0 2px 10px #000c;transition:transform .14s}
+.duoAct{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px 6px;cursor:pointer;color:#fff;font:25px BC;letter-spacing:1.1px;text-shadow:0 2px 10px #000c}
 .duoAct:hover{transform:translateX(-4px);background:none;color:#7df7df}
-.duoAct .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#102133d4;border:2px solid #59f0d8;box-shadow:0 0 14px #59f0d855}
-.duoAct.checkin .ico{background:#3dc8ff;border-color:#b2ecff;color:#fff;box-shadow:0 0 16px #3dc8ff66}
+.duoAct .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#102133d4;border:2px solid #59f0d8}
+.duoAct.checkin .ico{background:#3dc8ff;border-color:#b2ecff;color:#fff}
 .duoAct svg{width:21px;height:21px}
-.duoAct .keyCap{width:34px;height:34px;border-radius:50%;background:#f7f9fc;color:#111926;display:grid;place-items:center;font:800 15px 'Segoe UI';box-shadow:0 3px 10px #0008;border:2px solid #121c2c}
+.duoAct .keyCap{width:34px;height:34px;border-radius:50%;background:#f7f9fc;color:#111926;display:grid;place-items:center;font:800 15px 'Segoe UI';border:2px solid #121c2c}
 .duoCardsRow{display:flex;align-items:center;gap:10px}
-.duoKeyLeft{background:#f7f9fc;color:#111926;font:800 16px 'Segoe UI';padding:7px 12px;border-radius:9px 9px 14px 9px;box-shadow:0 4px 12px #0008;border:2px solid #121c2c;letter-spacing:.5px}
+.duoKeyLeft{background:#f7f9fc;color:#111926;font:800 16px 'Segoe UI';padding:7px 12px;border-radius:9px 9px 14px 9px;border:2px solid #121c2c}
 .duoCards{position:relative;display:flex;gap:5px;padding:4px;background:#070e19dc;border:1px solid #ffffff22;box-shadow:0 14px 36px #000c}
-.duoCard{position:relative;width:clamp(96px,9.6vw,132px);aspect-ratio:1;border:3px solid #2b3447;overflow:visible;cursor:pointer;padding:0;background:#182130;transition:transform .16s,border-color .16s,box-shadow .16s}
-.duoCard img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.8) saturate(.9);transition:filter .16s}
-.duoCard.sel{border-color:#ffffff;box-shadow:0 0 0 2px #ffffff44,0 8px 24px #000a;transform:scale(1.04);z-index:2}
-.duoCard.sel img{filter:brightness(1.05) saturate(1.1)}
+.duoCard{position:relative;width:clamp(96px,9.6vw,132px);aspect-ratio:1;border:3px solid #2b3447;overflow:visible;cursor:pointer;padding:0;background:#182130;transition:transform .16s,border-color .16s}
+.duoCard img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.82)}
+.duoCard.sel{border-color:#fff;box-shadow:0 0 0 2px #ffffff44,0 8px 24px #000a;transform:scale(1.04);z-index:2}
+.duoCard.sel img{filter:brightness(1.06) saturate(1.1)}
 .duoCard.mert.sel{border-color:#ff7e52;box-shadow:0 0 0 2px #ff7e5255,0 8px 24px #ff523355}
-.duoCard .cName{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(0deg,#08101cf0,transparent);font:17px BC;letter-spacing:1.2px;color:#fff;text-align:left;pointer-events:none}
-.duoCard .cRole{position:absolute;top:5px;left:5px;font:700 9px 'Segoe UI';letter-spacing:.6px;padding:2px 6px;background:#081220dc;color:#7df7df;pointer-events:none}
+.duoCard .cName{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(0deg,#08101cf0,transparent);font:17px BC;letter-spacing:1.2px;color:#fff;pointer-events:none}
+.duoCard .cRole{position:absolute;top:5px;left:5px;font:700 9px 'Segoe UI';padding:2px 6px;background:#081220dc;color:#7df7df;pointer-events:none}
 .duoCard.mert .cRole{color:#ff906b}
-.duoCard .cBadge{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff8db;color:#161d2b;border:2.5px solid #161d2b;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 4px 10px #0009;z-index:4}
-#duoHeart{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:38px;height:38px;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 10px #ff5ba6aa)}
+.duoCard .cBadge{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:#fff8db;color:#161d2b;border:2.5px solid #161d2b;display:grid;place-items:center;font-size:14px;font-weight:900;z-index:4}
+#duoHeart{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:38px;height:38px;z-index:5;pointer-events:none}
 #duoSubHint{font:12px 'Segoe UI';color:#d7e5f2;background:#070f1cd8;padding:4px 12px;margin-top:8px;border-left:3px solid var(--y)}
+
+/* === AUTHENTIC GTA V WANTED STARS (Solid White in Sight / Blinking Grey Evading) === */
+#wanted{position:absolute;top:14.2%;right:2.4%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;z-index:8}
+#wantedStars{display:flex;gap:5px;justify-content:flex-end;filter:drop-shadow(0 2px 6px #000)}
+#wantedStars .star{display:inline-flex;width:23px;height:23px}
+#wantedStars .star svg{width:100%;height:100%;transition:fill .18s}
+#wantedStars .star.lit svg{fill:#ffffff}
+#wantedStars .star.off svg{fill:rgba(12,16,24,.6);stroke:rgba(255,255,255,.32);stroke-width:1.4}
+#wanted.searching #wantedStars .star.lit{animation:starBlink .76s ease-in-out infinite}
+#wanted.searching #wantedStars .star.lit svg{fill:#8f98a8}
+@keyframes starBlink{0%,100%{opacity:1}50%{opacity:.22}}
+#wantedSub{font:700 10.5px/1 'Segoe UI';letter-spacing:1.3px;color:#e6eef8;text-shadow:0 2px 6px #000;background:rgba(7,10,16,.72);padding:3px 9px;border-right:2px solid #fff}
+#wanted.searching #wantedSub{color:#a8b4c4;border-right-color:#8f98a8}
+#radarWrap.chasing{border-color:rgba(255,55,75,.78);animation:radarSiren .55s infinite alternate}
+@keyframes radarSiren{from{box-shadow:0 0 18px rgba(40,120,255,.48)}to{box-shadow:0 0 18px rgba(255,40,65,.52)}}
+
+/* === MOBILE RESPONSIVE === */
+.mobile{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#pad{--unit:clamp(40px,11.2vh,66px);position:fixed;inset:0;z-index:32;pointer-events:none}
+#pad>*{position:absolute;pointer-events:auto;touch-action:none}
+#drag{inset:0;z-index:-1}
+#joystick{width:calc(2.68 * var(--unit));aspect-ratio:1;left:calc(5% + env(safe-area-inset-left));bottom:8%;border-radius:100%;background:#0c1d3069;box-shadow:0 0 0 2px #fff6;display:grid;place-items:center}
+#joystick i{background:#f5f7fff0;width:40%;aspect-ratio:1;border-radius:100%;box-shadow:0 3px 9px #10223469}
+#pad button{height:var(--unit);width:var(--unit);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#f5f8ff;border:1.5px solid rgba(255,255,255,.5);background:rgba(10,18,32,.78);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.48);padding:0;letter-spacing:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .08s,background .08s}
+#pad button svg{width:46%;height:46%;pointer-events:none;flex-shrink:0}
+#pad button span{font:700 calc(.155 * var(--unit))/1 'Segoe UI',sans-serif;letter-spacing:.25px;opacity:.92;pointer-events:none;text-transform:uppercase}
+#pad button.accent{background:rgba(248,195,46,.92);color:#09111e;border-color:#fff5cc}
+#pad button:active,#pad button.pressed{background:#ffcf42;color:#101a28;transform:scale(.91)}
+.mobile #shortcuts,.mobile #street,.mobile #menu footer,.mobile #time .small,.mobile #discBottom,.mobile #duoHint{display:none}
+.mobile #radarWrap{width:min(28vh,20vw);left:2.4%;top:4%;bottom:auto}
+.mobile #time{right:2.2%;top:15.5%;font-size:12px}
+.mobile #clock{font-size:18px}
+.mobile #balance{font-size:26px}
+.mobile #wanted{right:2.2%;top:31%}
+.mobile #wantedStars .star{width:17px;height:17px}
+.mobile #job{left:17%;max-width:36%;padding:3px 8px;top:4%}
+.mobile #speed,.mobile #townAmmo{right:35%;bottom:18%;font-size:22px}
+.mobile #duoWheel{transform:scale(.76);transform-origin:bottom right;right:14%;bottom:2%}
+@media(orientation:portrait){.mobile:after{content:'Oynamak için telefonu yatay çevir';position:fixed;inset:0;background:#09111e;color:#ffda59;font:6vw BC;display:grid;place-items:center;z-index:100}}
 </style>
+
+<section id="prefs" class="layer" hidden><div class="tag">HAVVA &nbsp; / &nbsp; POLATLI</div><h2>AYARLAR</h2><div id="prefGrid"></div><div class="bottomRow"><button id="prefsBack" class="play">GERİ DÖN &nbsp; [ ESC ]</button><button id="fullscreen">TAM EKRAN &nbsp; [ F11 ]</button></div></section>
+<section class="layer" id="phone" hidden><div id="device"><div><span id="cellTime"></span><u></u><span>5G ▰</span></div><div id="display"></div><div id="cellWarning"></div><button id="homeBar" aria-label="Telefonu kapat"></button></div></section>
 <div id="switchBanner" hidden><div class="swTag">KARAKTER GEÇİŞİ</div><div class="swName" id="swName"></div><div class="swSub" id="swSub"></div></div>
 <div id="radioHud" hidden><div id="radFreq">98.4</div><div id="radMeta"><div id="radName">OVA FM</div><div id="radSub">Anadolu Lo-Fi</div></div><div class="radEq"><i></i><i></i><i></i><i></i></div></div>
 <div id="duoBeacon" hidden></div>
@@ -202,49 +319,11 @@ body{background:#0c1623;font-family:'Segoe UI',sans-serif}
  <div class="duoCardsRow">
   <div class="duoKeyLeft">C</div>
   <div class="duoCards">
-   <button class="duoCard" id="duoCard0" type="button"><img src="HAVVA_IMG" alt="Havva"><span class="cRole">+10 ₺ GELİR</span><span class="cName">HAVVA</span><span class="cBadge" id="duoBadge0">★</span></button>
-   <button class="duoCard" id="duoCard1" type="button"><img src="IKBAL_IMG" alt="İkbal"><span class="cRole">+%35 SÜRE</span><span class="cName">İKBAL</span><span class="cBadge" id="duoBadge1">⚡</span></button>
-   <button class="duoCard mert" id="duoCard2" type="button"><img src="MERT_IMG" alt="Mert"><span class="cRole">İLLEGAL +%25</span><span class="cName">MERT</span><span class="cBadge" id="duoBadge2">🔥</span></button>
+   <button class="duoCard" id="duoCard0" type="button"><img src="HAVVA_IMG" alt="Havva"><span class="cRole">Z: SLOW-MO</span><span class="cName">HAVVA</span><span class="cBadge" id="duoBadge0">★</span></button>
+   <button class="duoCard" id="duoCard1" type="button"><img src="IKBAL_IMG" alt="İkbal"><span class="cRole">Z: GÖLGE</span><span class="cName">İKBAL</span><span class="cBadge" id="duoBadge1">⚡</span></button>
+   <button class="duoCard mert" id="duoCard2" type="button"><img src="MERT_IMG" alt="Mert"><span class="cRole">Z: ÖFKE 2×</span><span class="cName">MERT</span><span class="cBadge" id="duoBadge2">🔥</span></button>
    <svg id="duoHeart" viewBox="0 0 40 40"><defs><linearGradient id="bondGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ffd55c"/><stop id="bondStop" offset="40%" stop-color="#ff5ea8"/><stop offset="100%" stop-color="#2a2f44"/></linearGradient></defs><path d="M20 35S5 25.5 5 14.2C5 9.2 8.8 5.5 13.5 5.5c2.8 0 5.3 1.4 6.5 3.6 1.2-2.2 3.7-3.6 6.5-3.6 4.7 0 8.5 3.7 8.5 8.7C35 25.5 20 35 20 35z" fill="url(#bondGrad)" stroke="#131926" stroke-width="2.5"/></svg>
   </div>
  </div>
  <div id="duoSubHint">A / D veya tıkla • C’yi bırak: Geçiş • E: Buluş • Ekip Bağı: <b id="duoBondPct">30%</b></div>
-</section><style>
-.mobile{overscroll-behavior:none;-webkit-touch-callout:none}
-#pad{--unit:clamp(41px,11.7vh,69px);position:fixed;inset:0;z-index:12;pointer-events:none}
-#pad>*{position:absolute;pointer-events:auto;touch-action:none}
-#drag{inset:0;z-index:-1}
-#joystick{width:calc(2.68 * var(--unit));aspect-ratio:1;left:calc(5% + env(safe-area-inset-left));bottom:8%;border-radius:100%;background:#0c1d3069;box-shadow:0 0 0 2px #fff6;display:grid;place-items:center}
-#joystick i{background:#f5f7fff0;width:40%;aspect-ratio:1;border-radius:100%;box-shadow:0 3px 9px #10223469}
-#pad button{height:var(--unit);width:var(--unit);border-radius:50%;display:grid;place-items:center;color:white;border:1px solid #ffffff80;background:#0c192dc2;font:calc(.32 * var(--unit)) BC;padding:0;letter-spacing:0;touch-action:none}
-#pad button.accent,#pad button:active,#pad button.pressed{background:#ffcf42;color:#101a28}
-.mobile #shortcuts,.mobile #street,.mobile #menu footer,.mobile #time .small,.mobile #discBottom{display:none}
-.mobile #radar{width:min(22vh,13vw);left:3%;top:5%;bottom:auto}
-.mobile #time{right:2%;top:16%;font-size:12px}
-.mobile #clock{font-size:21px}
-.mobile #job{left:17%;max-width:38%;padding:3px 8px;top:4%}
-.mobile #objective,.mobile #episode,.mobile #life,.mobile #dispatch,.mobile #weatherText{font-size:13px}
-.mobile #life{top:auto;bottom:2%}
-.mobile #action{bottom:11%;font-size:11px;padding:4px;max-width:41%;white-space:normal}
-.mobile #wanted{font-size:16px;top:33%}
-.mobile #toast{font-size:16px;top:23%;max-width:60%}
-.mobile #speed,.mobile #townAmmo{right:35%;bottom:18%;font-size:22px}
-.mobile #mapLayer{padding:2%;grid-template-columns:1fr 31vw}
-.mobile #mapLayer aside{height:94vh}
-.mobile #mapLayer aside h2{font-size:29px}
-.mobile #menu{padding-left:6%}
-.mobile #menu h1{font-size:17vh;margin:1.5vh 0 3vh}
-.mobile #menu .navLine button{height:8vh;margin:0;font-size:16px}
-.mobile #menu .stamp,.mobile #menu .rightMark{top:3%;font-size:12px}
-.mobile #menu .tag{visibility:hidden}
-.mobile #box,.mobile #prefs{overflow:auto;max-height:100dvh}
-.mobile #box h2,.mobile #prefs h2{font-size:31px}
-.mobile #box button{min-height:38px;font-size:17px}
-.mobile #prefs{display:block;padding:4vh 6vw}
-.mobile #device{height:94dvh}
-.mobile #discTop{font-size:14px}
-.mobile #wheel{touch-action:none}
-.mobile #duoWheel{transform:scale(.76);transform-origin:bottom right;right:14%;bottom:2%}
-.mobile #duoHint{display:none}
-@media(orientation:portrait){.mobile:after{content:'Oynamak için telefonu yatay çevir';position:fixed;inset:0;background:#111c29;color:#ffda59;font:6vw BC;display:grid;place-items:center;z-index:100}}
-</style>
+</section>

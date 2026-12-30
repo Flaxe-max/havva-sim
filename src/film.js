@@ -23,14 +23,14 @@ function data(fn){
 }
 const height=(x,y)=>heights[(x&255)+(y&255)*N]
 const grain=data((x,y,h)=>[h*255,92+h*197,255])
-const bump=data((x,y,h)=>[128+830*(height(x-1,y)-height(x+1,y)),128+830*(height(x,y-1)-height(x,y+1)),248])
+const bump=data((x,y,h)=>[128+920*(height(x-1,y)-height(x+1,y)),128+920*(height(x,y-1)-height(x,y+1)),248])
 export function ground(map,kind=0){
  const roughnessMap=grain.clone(),normalMap=bump.clone()
  for(const m of [roughnessMap,normalMap]){m.repeat.copy(map.repeat);m.needsUpdate=true}
- return new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(.42,.42),roughnessMap,roughness:kind===0?.84:1,envMapIntensity:.32})
+ return new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(.54,.54),roughnessMap,roughness:kind===0?.78:.96,envMapIntensity:kind===0?.55:.36})
 }
 export function coated(color){
- return new T.MeshPhysicalMaterial({color,roughness:.32,roughnessMap:grain,metalness:.29,clearcoat:1,clearcoatRoughness:.13,envMapIntensity:1.3})
+ return new T.MeshPhysicalMaterial({color,roughness:.24,roughnessMap:grain,metalness:.36,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.55})
 }
 export const settings={fx:true,blur:true,mirrors:true}
 const mirrors=[]
@@ -43,8 +43,8 @@ export function fountain(scene,x,z){
 }
 export function film(renderer,scene,camera){
  const env=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer)
- scene.environment=pmrem.fromScene(env,.035).texture;scene.environmentIntensity=.38;pmrem.dispose();env.dispose()
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02
+ scene.environment=pmrem.fromScene(env,.035).texture;scene.environmentIntensity=.56;pmrem.dispose();env.dispose()
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08
  const hdr=renderer.extensions.has('EXT_color_buffer_float')
  const target=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples:hdr?Math.min(renderer.capabilities.maxSamples,2):0})
  const screen=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -59,63 +59,69 @@ export function film(renderer,scene,camera){
  uniform vec2 res;
  uniform float time,blur,dust,night,dusk;
  uniform vec3 eyePos;
- float depthAt(vec2 uv){return .07*660./(660.-texture2D(depthTex,uv).x*659.93);}
+ // Exact depth linearization matched to camera.near=0.08, camera.far=1350 for crisp contact SSAO!
+ float depthAt(vec2 uv){return .08*1350./(1350.-texture2D(depthTex,uv).x*1349.92);}
  void main(){
  float d=texture2D(depthTex,v).x,z=depthAt(v);
  vec4 w=inverseVP*vec4(vec3(v,d)*2.-1.,1.);w/=w.w;
  vec4 old=lastVP*w;
  vec2 motion=v-(old.xy/old.w*.5+.5);
- motion*=blur*min(1.,.022/max(length(motion),.0001));
+ motion*=blur*min(1.,.018/max(length(motion),.0001));
  vec3 rgb=texture2D(tex,v).rgb;
- if(length(motion*res)>.6){
+ if(length(motion*res)>.75){
   float sum=1.;
-  for(int j=1;j<=5;j++){
-   vec2 u=v-motion*float(j)*.2;
+  for(int j=1;j<=4;j++){
+   vec2 u=v-motion*float(j)*.22;
    float wt=step(abs(depthAt(u)-z),max(.28,z*.12));
    rgb+=texture2D(tex,u).rgb*wt;sum+=wt;
   }rgb/=sum;
  }
+ // Crisp HD Micro-Contrast Unsharp Mask (makes bricks, windows, curbs & signs RAZOR SHARP!)
+ vec2 px=1./res;
+ vec3 avg=(texture2D(tex,v+vec2(px.x,0.)).rgb+texture2D(tex,v-vec2(px.x,0.)).rgb+texture2D(tex,v+vec2(0.,px.y)).rgb+texture2D(tex,v-vec2(0.,px.y)).rgb)*.25;
+ rgb=max(vec3(0.),rgb+(rgb-avg)*.26);
+
+ // Horizon-aware 8-tap Contact SSAO (deep realistic architectural grounding!)
  float rand=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
- if(z<90.){
-  float radius=clamp(res.y*.22/z,3.,42.);
+ if(z<115.){
+  float radius=clamp(res.y*.24/z,3.5,46.);
   vec2 cs=vec2(cos(rand*3.14),sin(rand*3.14));
   float ao=0.;
-  for(int i=0;i<6;i++){
-   vec2 delta=cs*radius*(.22+.15*float(i))/res;
+  for(int i=0;i<8;i++){
+   vec2 delta=cs*radius*(.18+.13*float(i))/res;
    vec2 dz=z-vec2(depthAt(v+delta),depthAt(v-delta));
-   vec2 occ=smoothstep(vec2(.012+.002*z),vec2(.15+.002*z),dz)*(1.-smoothstep(vec2(.24),vec2(1.1),dz));
-   ao+=max(0.,occ.x+occ.y-.65*abs(occ.x-occ.y));
+   vec2 occ=smoothstep(vec2(.015+.0022*z),vec2(.16+.0028*z),dz)*(1.-smoothstep(vec2(.28),vec2(1.45),dz));
+   ao+=max(0.,occ.x+occ.y-.62*abs(occ.x-occ.y));
    cs=mat2(-.737,.676,-.676,-.737)*cs;
   }
-  rgb*=1.-min(.46,ao*.093);
+  rgb*=1.-min(.50,ao*.082);
  }
+
+ // Crisp sunlit atmospheric perspective (subtle golden distance scatter, ZERO muddy grey soup!)
  vec3 ray=w.xyz-eyePos;
- float len=min(170.,length(ray));ray=normalize(ray);
- float density=0.;
- for(int i=0;i<8;i++){
-  vec3 p=eyePos+ray*(len*(float(i)+rand)/8.);
-  float n=texture2D(noiseMap,(p.xz+p.y*.48)*.008+vec2(time*.002,0.)).x;
-  density+=smoothstep(.2,.72,n)*exp(-.106*max(p.y,0.));
- }
- float scatter=pow(max(dot(ray,normalize(vec3(-.85,.63,.52))),0.),6.);
- float haze=1.-exp(-density*len*(.00039+dust*.00135));
- vec3 air=mix(vec3(.67,.723,.76),vec3(1.45,1.06,.64),scatter);
- air=mix(air,vec3(1.05,.56,.27),dusk*.57);
- rgb=mix(rgb,mix(air,vec3(.072,.104,.21),night),haze);
+ float len=min(240.,length(ray));ray=normalize(ray);
+ float scatter=pow(max(dot(ray,normalize(vec3(-.85,.63,.52))),0.),7.);
+ float haze=(1.-exp(-len*(.00024+dust*.0012)))*smoothstep(25.,240.,len);
+ vec3 air=mix(vec3(.74,.84,.96),vec3(1.38,1.08,.72),scatter);
+ air=mix(air,vec3(1.08,.62,.32),dusk*.55);
+ rgb=mix(rgb,mix(air,vec3(.07,.105,.21),night),haze*.55);
+
+ // Crisp warm cinematic sun/neon bloom
  vec3 glow=vec3(0.);
  for(int i=0;i<8;i++){
   float a=float(i)*2.39996;
   vec2 off=vec2(cos(a),sin(a))*float(i+1)*res.y*.0013/res;
-  glow+=max(vec3(0.),texture2D(tex,v+off).rgb-.79);
+  glow+=max(vec3(0.),texture2D(tex,v+off).rgb-.84);
  }
- rgb+=min(glow*.026,vec3(.115))*(.31+.99*night+.48*dusk);
- rgb*=vec3(1.+.1*dusk,1.-.024*dusk,1.-.115*dusk);
- rgb=mix(vec3(dot(rgb,vec3(.21,.71,.08))),rgb,1.068);
- rgb*=1.-.19*dot(v-.5,v-.5);
+ rgb+=min(glow*.028,vec3(.13))*(.36+1.05*night+.52*dusk);
+ // Subtle warm Anatolian daylight grading + crisp vibrance + gentle cinematic lens vignette
+ rgb*=vec3(1.02+.09*dusk,1.0-.018*dusk,.985-.105*dusk);
+ rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,1.15);
+ rgb*=1.-.16*dot(v-.5,v-.5);
  gl_FragColor=vec4(max(rgb,0.),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- gl_FragColor.rgb+=(rand-.5)*.011;
+ gl_FragColor.rgb+=(rand-.5)*.008;
  }`})
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),pass);quad.frustumCulled=false;screen.add(quad)
  let last=0,previousScene=null
@@ -128,7 +134,7 @@ export function film(renderer,scene,camera){
   camera.updateMatrixWorld()
   matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);inv.copy(matrix).invert()
   un.night.value=world===scene?settings.night||0:0;un.dusk.value=world===scene?settings.dusk||0:0;un.time.value=now*.001;un.dust.value=world===scene?0:1
-  un.blur.value=settings.blur&&now-last<160&&world===previousScene?Math.min(.68,10/Math.max(1,now-last)):0
+  un.blur.value=settings.blur&&now-last<160&&world===previousScene?Math.min(.52,8/Math.max(1,now-last)):0
   if(!un.blur.value)prev.copy(matrix)
   renderer.setRenderTarget(target);renderer.render(world,camera);renderer.setRenderTarget(null);renderer.render(screen,ortho)
   prev.copy(matrix);last=now;previousScene=world

@@ -66,6 +66,9 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = false
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        if #available(iOS 15.0, *) {
+            config.preferences.isTextInteractionEnabled = false
+        }
 
         // Inject native touch-callout & text-selection lock before document parses
         let lockJS = """
@@ -89,6 +92,9 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
         wv.scrollView.isScrollEnabled = false
         wv.scrollView.bounces = false
         wv.scrollView.bouncesZoom = false
+        wv.scrollView.minimumZoomScale = 1.0
+        wv.scrollView.maximumZoomScale = 1.0
+        wv.scrollView.zoomScale = 1.0
         wv.scrollView.delaysContentTouches = false
         wv.scrollView.canCancelContentTouches = false
         wv.scrollView.contentInsetAdjustmentBehavior = .never

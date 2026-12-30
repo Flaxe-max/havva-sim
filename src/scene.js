@@ -1,46 +1,47 @@
 import {film} from './film'
 import * as T from 'three'
 export const V=T.Vector3, PI=Math.PI, clamp=T.MathUtils.clamp, mix=T.MathUtils.lerp
-export const scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.07,660)
+export const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.08,1350)
 export const renderer=new T.WebGLRenderer({canvas:document.querySelector('#world'),antialias:true,powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
 let resolution=1
 export function quality(r){resolution=r;resize()}
-export function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.55,devicePixelRatio,1920/innerWidth)*resolution);renderer.setSize(innerWidth,innerHeight,false)}
+export function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,2048/innerWidth)*resolution);renderer.setSize(innerWidth,innerHeight,false)}
 resize()
-scene.fog=new T.FogExp2(0xc6d1df,.0044)
-export const sun=new T.DirectionalLight(0xffe1c4,2.35)
+// Crisp daylight visibility across Polatlı (no muddy grey pea-soup fog!)
+scene.fog=new T.FogExp2(0xc5ddf2,.00074)
+export const sun=new T.DirectionalLight(0xffe8cc,3.15)
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
-Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:160})
-sun.shadow.bias=-.00022;sun.shadow.normalBias=.025;sun.shadow.camera.updateProjectionMatrix()
-scene.add(sun,sun.target,new T.HemisphereLight(0xe1edff,0xc5ad9c,1.38))
-export const sky=new T.Mesh(new T.SphereGeometry(570,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{day:{value:1},storm:{value:0},hours:{value:9},wind:{value:0}},
+Object.assign(sun.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:200})
+sun.shadow.bias=-.0002;sun.shadow.normalBias=.026;sun.shadow.camera.updateProjectionMatrix()
+scene.add(sun,sun.target,new T.HemisphereLight(0xd9ecff,0x8d755c,1.02))
+export const sky=new T.Mesh(new T.SphereGeometry(1180,40,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{day:{value:1},storm:{value:0},hours:{value:9},wind:{value:0}},
 vertexShader:'varying vec3 p; void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 p; uniform float day,storm,hours,wind;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*45781.377);}
 float noise(vec2 p){vec2 a=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);}
 void main(){
 vec3 d=normalize(p); float h=max(d.y,0.);
-vec3 col=mix(vec3(1.,.827,.656),vec3(.18,.55,.82),pow(smoothstep(0.,.72,h),.42));
-vec2 uv=d.xz/(h+.04)*2.0+vec2(wind*.011,0.);
+vec3 col=mix(vec3(.96,.85,.72),vec3(.14,.48,.84),pow(smoothstep(0.,.68,h),.45));
+vec2 uv=d.xz/(h+.045)*2.1+vec2(wind*.009,0.);
 float n=noise(uv)*.55+noise(uv*2.)*.27+noise(uv*5.)*.13+noise(uv*15.)*.05;
-col=mix(col,vec3(1.,.965,.87),smoothstep(.48,.72,n)*smoothstep(.02,.18,h)*.88);
+col=mix(col,vec3(1.,.98,.93),smoothstep(.46,.72,n)*smoothstep(.02,.2,h)*.86);
 float arc=(hours-6.)*.2617994;
 float k=max(dot(d,normalize(vec3(-55.*cos(arc),12.+abs(sin(arc))*56.,29.))),0.);
-col+=vec3(1.,.71,.4)*pow(k,12.)*.34+vec3(1.)*pow(k,550.);
+col+=vec3(1.,.72,.4)*pow(k,12.)*.36+vec3(1.)*pow(k,550.);
 float edge=(1.-smoothstep(.05,.5,abs(sin(arc))))*day;
- col=mix(col,vec3(1.,.54,.31),edge*pow(1.-h,3.)*.78)+vec3(1.,.77,.41)*pow(k,1700.)*8.;
- vec3 night=mix(vec3(.27,.29,.43),vec3(.025,.05,.14),smoothstep(0.,.55,h));
- night+=smoothstep(.9984,1.,hash(floor(d.xz/(h+.05)*322.)))*smoothstep(.12,.45,h);
- float moon=max(0.,dot(d,normalize(vec3(-.66,.34,-.79))));
- night+=vec3(.72,.81,1.)*(.17*pow(moon,84.)+.91*smoothstep(.99965,.99974,moon));
- col=mix(night,col,day);
- col=mix(col,vec3(.165,.198,.232)*(.54+2.7*day)+.088*n,storm*.89);
- gl_FragColor=vec4(pow(col,vec3(2.2))*1.32,1.);}`}))
+col=mix(col,vec3(1.,.52,.28),edge*pow(1.-h,3.)*.78)+vec3(1.,.77,.41)*pow(k,1700.)*8.;
+vec3 night=mix(vec3(.2,.24,.38),vec3(.02,.04,.12),smoothstep(0.,.55,h));
+night+=smoothstep(.9984,1.,hash(floor(d.xz/(h+.05)*322.)))*smoothstep(.12,.45,h);
+float moon=max(0.,dot(d,normalize(vec3(-.66,.34,-.79))));
+night+=vec3(.72,.81,1.)*(.17*pow(moon,84.)+.91*smoothstep(.99965,.99974,moon));
+col=mix(night,col,day);
+col=mix(col,vec3(.165,.198,.232)*(.54+2.7*day)+.088*n,storm*.89);
+gl_FragColor=vec4(pow(col,vec3(2.2))*1.32,1.);}`}))
 scene.add(sky)
 export const render=film(renderer,scene,camera)
-export const solar=new V(-47,56,32)
+export const solar=new V(-47,62,34)
 export function draw(p){
  sky.position.copy(camera.position)
  sun.target.position.set(Math.round(p.x),0,Math.round(p.z))
@@ -63,9 +64,9 @@ for(const geo of [cube,ball,pole,cone]){
  for(let i=0;i<a.count;i++){let n=.86+.28*a.getY(i);c.push(n,n,n)}
  geo.setAttribute('color',new T.Float32BufferAttribute(c,3))
 }
-const paint=new T.MeshLambertMaterial({vertexColors:true}),chunk=new Map(),dummy=new T.Object3D()
+const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:.06}),chunk=new Map(),dummy=new T.Object3D()
 export function staticMesh(geo,x,y,z,w,h,d,color,ry=0,rx=0,rz=0,mat=paint,sh=true){
- const key=[geo.id,mat.id,sh,Math.floor(x/76),Math.floor(z/76)].join()
+ const key=[geo.id,mat.id,sh,Math.floor(x/80),Math.floor(z/80)].join()
  if(!chunk.has(key))chunk.set(key,{geo,mat,sh,list:[]})
  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz,'YXZ');dummy.updateMatrix()
  chunk.get(key).list.push([dummy.matrix.clone(),new T.Color(color)])
@@ -81,14 +82,15 @@ export function batch(){
 export const box=(...a)=>staticMesh(cube,...a),sphere=(...a)=>staticMesh(ball,...a),post=(...a)=>staticMesh(pole,...a),spire=(...a)=>staticMesh(cone,...a)
 export function label(title,x,y,z,w,h,bg,ink,angle=0,size=76){
  const texture=canvas(Math.round(Math.min(1408,Math.max(128,160*w/h))),160,(c,W,H)=>{
- c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=ink;c.font='900 '+size+'px Segoe UI';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-3,W-40)})
+  c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=ink;c.font='900 '+size+'px Segoe UI';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-3,W-40)
+ })
  let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}))
  m.position.set(x,y,z);m.rotation.y=angle;scene.add(m)
  return m
 }
 const mats=new Map()
 export function part(parent,x,y,z,w,h,d,col,geo=cube){
- if(!mats.has(col))mats.set(col,col.isMaterial?col:new T.MeshStandardMaterial({color:col,roughness:.55,metalness:.12}))
+ if(!mats.has(col))mats.set(col,col.isMaterial?col:new T.MeshStandardMaterial({color:col,roughness:.5,metalness:.14}))
  let o=new T.Mesh(geo,mats.get(col));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);o.castShadow=o.receiveShadow=true;return o
 }
 export const rounded=(...a)=>part(...a,ball)

@@ -1,52 +1,47 @@
+// Real-Polatlı Road-Graph Uber & Garage Vehicle Delivery System
 import * as T from 'three'
-import {V,PI,clamp,mix,part,group,canvas} from './scene'
+import {V,PI,clamp,part,group,canvas} from './scene'
 import {rides,traffic,vehicle,animateVehicle} from './vehicles'
-import {hits} from './city'
 import {spots} from './mall'
+import {ROAD_NODES} from './polatli-data'
+import {nearestNode,path} from './nav'
 
 export const call={phase:'off',car:null,destination:null,curb:null,remaining:0}
 export const fare=i=>i==null?0:12
-const roadZ=z=>68*clamp(Math.round(z/68),0,4)
 const point=(x,z)=>new V(x,.033,z)
-const side=(x,z)=>Math.abs(x+.28*z-Math.round((x+.28*z)/80)*80)
+
+// Finds nearest clean real Polatlı street node to any coordinate
 export function stop(x,z,except){
- const row=roadZ(z),lane=z>=row?4.25:-4.25
- for(let j=0;j<52;j++){
-  const a=clamp(x+Math.ceil(j/2)*2.6*(j%2?1:-1),-246-.28*row,246-.28*row)
-  const q=point(a,row+lane)
-  if(side(a,row)<9||hits(a,row+lane,1.3))continue
-  if([...rides,...traffic].some(v=>v!==except&&v.root.visible&&v.root.position.distanceTo(q)<5.3))continue
-  return q
- }
- return point(clamp(x,-212,156),row+lane)
+ const ni=nearestNode(x,z)
+ const [nx,nz]=ROAD_NODES[ni]
+ return point(nx,nz)
 }
-// Join the east-west carriageways at the nearest cross street. Ease turns on a short quadratic arc.
+
+// Smoothly joins two points along the REAL Polatlı OpenStreetMap road network!
 export function journey(a,b){
- const row=roadZ(a.z),end=roadZ(b.z)
- let corners=[a.clone()]
- if(row!==end){
-  const north=a.x+.28*row,south=b.x+.28*end
-  const u=80*clamp(Math.round((north+south)/160),-3,3)
-  const x=u-.28*row,X=u-.28*end
-  const dz=Math.sign(end-row)
-  corners.push(point(x+dz*2.1,row+Math.sign(x-a.x)*2.25),point(X+dz*2.1,end+Math.sign(b.x-X)*2.25))
+ const raw=path(a.x,a.z,[b.x,b.z]).reverse()
+ const pts=raw.map(([x,z])=>point(x,z))
+ if(pts.length<2)return [a.clone(),b.clone()]
+ // Smooth corners with subtle subdivision
+ const out=[pts[0]]
+ for(let i=1;i<pts.length-1;i++){
+  const prev=pts[i-1],cur=pts[i],next=pts[i+1]
+  const r=Math.min(5,cur.distanceTo(prev)*.38,cur.distanceTo(next)*.38)
+  if(r<.5){out.push(cur);continue}
+  const p1=cur.clone().lerp(prev,r/cur.distanceTo(prev))
+  const p2=cur.clone().lerp(next,r/cur.distanceTo(next))
+  const curve=new T.QuadraticBezierCurve3(p1,cur,p2)
+  out.push(...curve.getPoints(6))
  }
- corners.push(b.clone())
- const line=[a.clone()]
- for(let i=1;i<corners.length-1;i++){
-  const c=corners[i],before=corners[i-1],after=corners[i+1]
-  const r=Math.min(6,c.distanceTo(before)*.43,c.distanceTo(after)*.43)
-  if(!r)continue
-  let arc=new T.QuadraticBezierCurve3(c.clone().lerp(before,r/c.distanceTo(before)),c,c.clone().lerp(after,r/c.distanceTo(after)))
-  line.push(...arc.getPoints(12))
- }
- line.push(b.clone())
- return line
+ out.push(pts.at(-1))
+ return out
 }
+
 function follow(car,dt){
  let list=call.path,q=car.root.position
+ if(!list||list.length<2)return true
  let dest=list[1],delta=dest.clone().sub(q),d=delta.length()
- car.speed=Math.min(Math.sqrt(Math.max(0,call.remaining)*9),car.speed+dt*5.8,call.phase==='ride'?15.2:9.3)
+ car.speed=Math.min(Math.sqrt(Math.max(0,call.remaining)*9),car.speed+dt*6.2,call.phase==='ride'?16.5:10.5)
  let step=Math.min(call.remaining,dt*car.speed)
  call.remaining-=step
  while(step>=d&&list.length>2){
@@ -58,16 +53,18 @@ function follow(car,dt){
   car.turn=clamp(diff*2,-1,1);car.yaw+=diff*(1-Math.exp(-dt*9))
  }
  animateVehicle(car,dt)
- if(call.remaining>.06)return false
+ if(call.remaining>.15)return false
  q.copy(list.at(-1));car.speed=car.turn=0;call.remaining=0;return true
 }
+
 function route(car,list){
  call.path=list
  call.remaining=list.slice(1).reduce((n,p,i)=>n+p.distanceTo(list[i]),0)
  car.speed=0;car.root.position.copy(list[0])
- const dir=list[1].clone().sub(list[0])
+ const dir=list[1]?list[1].clone().sub(list[0]):new V(0,0,1)
  car.yaw=car.root.rotation.y=Math.atan2(dir.x,dir.z)
 }
+
 export function transport(toast,sound){
  const cab=vehicle(false,0,0,0,0x172534,true);traffic.pop()
  cab.root.visible=false;cab.name='Uber';cab.passenger=true
@@ -86,14 +83,19 @@ export function transport(toast,sound){
  function request(p,i,v){
   reset()
   const car=v??cab
-  const curb=stop(p.x,p.z,car),row=roadZ(curb.z)
+  const curb=stop(p.x,p.z,car)
   const dest=v?null:stop(spots[i][1],spots[i][2],car)
-  const dir=dest?Math.sign(dest.x-curb.x)||1:curb.x>0?-1:1
-  let start=point(curb.x-dir*29,row+dir*2.15)
-  if(start.x< -314||start.x>271)start.x=curb.x+dir*26
+  // Spawn delivery car ~45m away along a real Polatlı road node!
+  let spawnNode=ROAD_NODES[0],bestScore=Infinity
+  for(const nd of ROAD_NODES){
+   const d=Math.hypot(nd[0]-curb.x,nd[1]-curb.z)
+   const sc=Math.abs(d-42)
+   if(sc<bestScore){bestScore=sc;spawnNode=nd}
+  }
+  const start=point(spawnNode[0],spawnNode[1])
   car.root.visible=true
   Object.assign(call,{phase:'coming',car,curb,drop:v?null:spots[i].slice(1,3),destination:dest,name:v?v.name:spots[i][0]})
-  route(car,[start,curb]);sound(528,.17,.054,'sine',870)
+  route(car,journey(start,curb));sound(528,.17,.054,'sine',870)
   toast(v?'Araç yola çıktı.':'Uber yolda   •   Buluşma noktası işaretlendi.')
  }
  function board(){

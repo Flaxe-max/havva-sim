@@ -1,91 +1,173 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Havva Simulator • Polatlı</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"><title>Havva Simulator 6.0 • Polatlı</title>
 <style>
 @font-face{font-family:BC;src:url(data:font/woff2;base64,EXTFONT);unicode-range:U+0100-024F,U+1E00-1EFF,U+20BA}
 @font-face{font-family:BC;src:url(data:font/woff2;base64,BASEFONT)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;touch-action:none}
-:root{--y:#ffcd39;--ink:#111927;--paper:#fff9ea;--shadow:0 2px 6px #0d1326aa}
-body{margin:0;background:#1a2739;color:var(--paper);font:600 16px 'Segoe UI',sans-serif;overflow:hidden}
+:root{--y:#ffd547;--c:#57f5dd;--r:#ff5947;--ink:#090f1a;--paper:#fffaf0;--shadow:0 2px 8px #000000dd,0 0 2px #000}
+body{margin:0;background:#0a0e14;color:var(--paper);font:600 15px 'Segoe UI',sans-serif;overflow:hidden}
 #world,.layer,#lens{position:absolute;inset:0;width:100%;height:100%}
-#lens{pointer-events:none;background:radial-gradient(ellipse at 52% 42%,transparent 49%,#15203626 100%)}
+#lens{pointer-events:none;background:radial-gradient(ellipse at 52% 45%,transparent 58%,#04070d44 100%)}
 [hidden]{display:none!important}
-#menu{background:linear-gradient(90deg,#0d182af5,#131f34cc 21%,#14203659 43%,transparent 68%),linear-gradient(0deg,#0e152784,transparent 24%);padding:0 6.6vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.stamp,.tag,.small{font:400 15px BC;letter-spacing:2px;display:flex;align-items:center;gap:12px}
-.stamp{position:absolute;top:7%;font-size:17px}
+.stamp,.tag,.small{font:400 15px BC;letter-spacing:2.2px;display:flex;align-items:center;gap:10px}
 .stripe{width:8px;height:20px;transform:skewX(-20deg);background:var(--y);box-shadow:12px 0 var(--y),24px 0 var(--y);margin:0 22px 0 3px;display:inline-block}
-.tag{color:var(--y);font-size:clamp(14px,1.25vw,24px)}
-.tag:before{content:'';width:32px;height:3px;background:currentColor}
+.tag{color:var(--y);font-size:clamp(13px,1.1vw,18px)}
+.tag:before{content:'';width:28px;height:3px;background:currentColor}
 h1,h2,h3,p{margin:0}
-h1{font:400 min(15.2vw,24vh) / .8 BC;transform:skewX(-9deg);letter-spacing:-.038em;text-shadow:0 .038em #192236,0 .06em #192236;margin:2.8vh 0 7vh -.02em}
-h1 span{display:block;color:var(--y);font-size:.604em;letter-spacing:.006em;margin-top:.08em;text-shadow:0 .055em #192236,0 .085em #192236}
-button{border:none;color:inherit;cursor:pointer;font:400 23px BC;text-align:left;padding:12px 24px;background:#121c2abd;transition:background .17s,transform .17s,color .17s;letter-spacing:.6px}
-button:hover,button:focus-visible,.play{background:var(--y);color:var(--ink);outline:none}
-button:active{transform:scale(.96)}
-.play:hover{background:#ffe484;transform:translateX(5px)}
-#menu button{width:clamp(250px,23vw,430px);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);margin-left:-6px;display:flex;align-items:center;justify-content:space-between;height:clamp(42px,6.8vh,74px);font-size:clamp(19px,2vw,34px)}
-#menu #helpBtn{font-size:clamp(16px,1.4vw,24px);background:transparent;margin-top:6px;padding-left:10px;width:auto;gap:12px}
-#menu #helpBtn:hover{color:var(--y)}
-footer{position:absolute;bottom:5%;left:6.6vw;right:5%;display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:1px}
-footer span:last-child{font-family:'Segoe Print',cursive;font-weight:bold;font-size:clamp(15px,1.45vw,28px);transform:rotate(-5deg);text-shadow:var(--shadow)}
-kbd{display:inline-flex;justify-content:center;align-items:center;border:1px solid #ffffff75;border-bottom-width:3px;border-radius:5px;padding:3px 8px;min-width:28px;font:700 13px 'Segoe UI',sans-serif;color:#fff;background:#192234cc}
+button{border:none;color:inherit;cursor:pointer;font:400 21px BC;text-align:left;padding:11px 22px;background:#10151ee0;transition:background .12s,transform .12s,color .12s;letter-spacing:.7px}
+button:hover,button:focus-visible,.play{background:#ffffff;color:#0a0d12;outline:none}
+button:active{transform:scale(.98)}
+kbd{display:inline-flex;justify-content:center;align-items:center;border:1px solid #ffffff55;border-bottom-width:2px;border-radius:3px;padding:1px 6px;min-width:22px;font:700 11px 'Segoe UI',sans-serif;color:#fff;background:rgba(12,15,20,.9)}
+
+/* === AUTHENTIC AAA GTA V GAMEPLAY HUD === */
 #hud{pointer-events:none;text-shadow:var(--shadow)}
-#job{position:absolute;top:4.6%;left:3%;padding:5px 40px 12px 18px;background:linear-gradient(90deg,#0e1727d9, #111b2d8c 65%,transparent);border-left:4px solid var(--y);max-width:48%}
-#job .small,.gold{color:var(--y)}
-#objective{font:400 clamp(19px,1.9vw,36px) BC;letter-spacing:.15px}
-#time{position:absolute;right:3%;top:4%;text-align:right;font:400 33px BC;font-variant-numeric:tabular-nums}
-#clock{display:flex;gap:10px;align-items:center;justify-content:flex-end}
-#clock svg{width:24px;stroke:var(--y);filter:drop-shadow(0 1px 2px #263341)}
-#radar{position:absolute;bottom:5%;left:3%;width:clamp(138px,15.4vw,305px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #fff9eaab,0 0 0 7px #101b2bdf,0 5px 24px #0c1225ad;background:#1d2938;overflow:hidden}
-#mini{width:100%;height:100%}
-#street{position:absolute;left:calc(3% + clamp(138px,15.4vw,305px) + 22px);bottom:5.6%;font:400 23px BC}
-#street small{display:block;font:700 13px 'Segoe UI'}
-#action{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:#0d1728e8;padding:9px 17px 10px 10px;border-radius:7px;font-size:15px;white-space:nowrap}
-#action kbd{background:var(--y);color:#111b29;border-color:#c59523;margin-right:6px;text-shadow:none}
-#speed{position:absolute;right:4%;bottom:5%;font:italic 74px/.92 BC;text-align:right}
-#speed small{font-size:19px;color:var(--y);margin-left:8px}
-#bar{height:6px;background:#fff5;margin-top:9px;transform:skewX(-20deg)}
-#bar i{display:block;background:var(--y);height:100%}
-#toast{position:absolute;top:20%;left:50%;transform:translate(-50%);font:400 28px BC;letter-spacing:.5px;padding:7px 24px;background:#111b2ce8;border-bottom:3px solid var(--y);animation:show .26s ease-out}
-@keyframes show{from{opacity:0;translate:0 -12px}}
-#target{position:absolute;display:flex;align-items:center;flex-direction:column;transform:translate(-50%,-100%);font:400 18px BC}
-#target svg{width:36px;filter:drop-shadow(0 2px 3px #20243580);animation:bob 1.6s infinite ease-in-out}
+#job{position:absolute;top:2.8%;left:2.4%;padding:6px 26px 8px 14px;background:linear-gradient(90deg,rgba(8,10,14,.74),rgba(8,10,14,.32) 68%,transparent);border-left:3px solid var(--y);max-width:34%}
+#job .small,.gold{color:var(--y);font-size:13px;letter-spacing:1.8px}
+#objective{font:400 clamp(17px,1.5vw,25px) BC;letter-spacing:.3px;color:#fff}
+
+/* GTA V Top-Right Minimal Cluster (ZERO clunky boxes — crisp floating Cash, Clock & Wanted Stars!) */
+#time{position:absolute;right:2.4%;top:2.6%;text-align:right;font:400 24px BC;font-variant-numeric:tabular-nums;background:none;border:0;padding:0}
+#clock{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:18px;color:#e8eff7;opacity:.92}
+#clock svg{width:16px;stroke:var(--y)}
+#weatherText{font:700 11px 'Segoe UI';letter-spacing:1.4px;color:#cddae8;opacity:.85;margin-bottom:1px}
+#balance{font:400 34px/.95 BC;color:#6be07e;letter-spacing:.8px;margin-top:4px;text-shadow:0 2px 10px #000,0 0 3px #000}
+
+/* GTA V Iconic Bottom-Left Rectangular Radar with Integrated Flush Health/Energy/Special Bars! */
+#radarWrap{position:absolute;bottom:2.8%;left:2.4%;width:clamp(210px,19vw,298px);background:rgba(8,10,14,.92);padding:3px;box-shadow:0 8px 28px rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.14)}
+#radar{width:100%;aspect-ratio:16 / 10.4;background:#262d36;overflow:hidden;position:relative}
+#radar:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 18px rgba(0,0,0,.45);pointer-events:none}
+#mini{width:100%;height:100%;display:block}
+#gtaBars{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3px;margin-top:3px;height:7px}
+#gtaBars span{background:rgba(255,255,255,.16);display:block;overflow:hidden}
+#hp{height:100%;background:#59c962;transition:width .2s}
+#enBar{display:block;height:100%;background:#3fa9f5;transition:width .2s}
+#abBar{display:block;height:100%;background:#f0c23a;transition:width .2s}
+#fdBar{display:none}
+
+/* Crisp Floating GTA V Street & District Sign (Bottom-Right above Speed / clean bare typography!) */
+#street{position:absolute;left:2.4%;bottom:calc(2.8% + clamp(148px,13.6vw,208px));font:400 22px/1 BC;letter-spacing:.6px;color:#fff;text-shadow:0 2px 8px #000,0 0 2px #000}
+#street small{display:block;font:700 11px 'Segoe UI';color:#d0dde8;letter-spacing:1.1px;text-transform:uppercase;margin-top:2px}
+
+#action{position:absolute;bottom:7.5%;left:50%;transform:translateX(-50%);background:rgba(8,10,14,.86);padding:7px 16px;font:600 14px 'Segoe UI';white-space:nowrap;border-left:3px solid #2d8cff;box-shadow:0 6px 20px rgba(0,0,0,.55)}
+#action kbd{background:#fff;color:#0a0d12;border-color:#ccc;margin-right:6px;text-shadow:none}
+#speed{position:absolute;right:2.4%;bottom:2.8%;font:400 54px/.88 BC;text-align:right;background:linear-gradient(90deg,transparent,rgba(8,10,14,.74) 24%);padding:8px 14px 8px 26px;border-right:3px solid #fff;min-width:152px}
+#speed small{font-size:15px;color:#cbd6e2;margin-left:5px}
+#bar{height:3px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}
+#bar i{display:block;background:#fff;height:100%}
+#toast{position:absolute;top:11%;left:50%;transform:translate(-50%);font:400 22px BC;letter-spacing:.7px;padding:8px 24px;background:rgba(8,10,14,.9);border-bottom:2px solid #2d8cff;box-shadow:0 10px 28px rgba(0,0,0,.6);animation:show .22s ease-out}
+@keyframes show{from{opacity:0;translate:0 -8px}}
+#target{position:absolute;display:flex;align-items:center;flex-direction:column;transform:translate(-50%,-100%);font:400 16px BC}
+#target svg{width:30px;filter:drop-shadow(0 2px 3px #000b);animation:bob 1.5s infinite ease-in-out}
 @keyframes bob{50%{translate:0 -5px}}
-#modal{background:#071021aa;backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center}
-#box{padding:clamp(20px,3vw,48px);width:min(560px,94vw);max-height:94vh;overflow:auto;background:#151f30;border-top:5px solid var(--y);box-shadow:0 24px 64px #08102155;animation:show .2s ease-out}
-h2{font:400 clamp(27px,4vw,56px)/1 BC;margin:12px 0 22px}
-#box p{font-size:17px;line-height:1.55;margin-bottom:20px;color:#e2e5ec}
-#box button{display:block;margin-top:7px;width:100%;background:#243146;font-size:20px}
-#box button:hover,#box button.play{background:var(--y);color:var(--ink)}
-.row{display:flex;justify-content:space-between;border-top:1px solid #ffffff1a;padding:8px 0;align-items:center;font-size:14px}
-#mapLayer{background:#121c2af5;display:grid;grid-template-columns:1fr min(300px,30vw);padding:4vh 4vw;gap:3vw;align-items:center}
-#map{width:100%;height:90vh;cursor:crosshair}
-#mapLayer aside p{font-size:14px;margin:16px 0 25px;line-height:1.5}
-#mapLayer button{width:100%;font-size:18px;margin:4px 0}
-#load{display:grid;place-items:center;background:var(--ink);font:400 22px BC;letter-spacing:3px;color:var(--y)}
-@media(max-height:600px){.stamp{top:4%}footer{bottom:3%}h1{margin-bottom:5vh}#street{display:none}#job{top:3%}}
-.print{display:block;width:100%;border:6px solid #fff9eb;margin-bottom:20px;transform:rotate(-1deg);box-shadow:0 5px 16px #101521;animation:show .45s ease-out}
+#modal{background:rgba(6,8,12,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center}
+#box{padding:26px 30px;width:min(560px,92vw);max-height:90vh;overflow:auto;background:rgba(12,15,21,.96);border-top:3px solid #2d8cff;box-shadow:0 24px 64px rgba(0,0,0,.85);animation:show .16s ease-out}
+h2{font:400 clamp(26px,3.4vw,44px)/1 BC;margin:8px 0 16px}
+#box p{font-size:14px;line-height:1.55;margin-bottom:16px;color:#cfd9e4}
+#box button{display:block;margin-top:5px;width:100%;background:#181e28;font-size:18px;color:#e6edf5}
+#box button:hover,#box button.play{background:#fff;color:#0a0d12}
+.row{display:flex;justify-content:space-between;border-top:1px solid #ffffff14;padding:7px 0;align-items:center;font-size:14px}
+#load{display:grid;place-items:center;background:#090c12;font:400 22px BC;letter-spacing:3px;color:var(--y)}
+.print{display:block;width:100%;border:5px solid #fff9eb;margin-bottom:16px;transform:rotate(-.8deg);box-shadow:0 5px 18px #070c17}
 </style></head><body>
 <canvas id="world"></canvas><div id="lens"></div>
-<main id="menu" class="layer"><div class="stamp"><i class="stripe"></i>FEWARE STUDIOS</div>
-<div class="tag">ANKARA &nbsp; / &nbsp; POLATLI</div>
-<h1>HAVVA<span>SIMULATOR</span></h1>
-<div class="navLine" id="startNav">
-<button id="start" class="sel"><small>01</small><span id="startText">OYUNA BAŞLA</span></button>
-<button id="freeBtn"><small>02</small>SERBEST DOLAŞIM</button>
-<button id="chaptersBtn"><small>03</small>ŞEHİR HİKÂYELERİ</button>
-<button id="setupBtn"><small>04</small>AYARLAR</button>
-<button id="helpBtn"><small>05</small>KONTROLLER</button>
-<button id="quitBtn" hidden><small>06</small>ÇIKIŞ</button>
-</div><div class="rightMark"><b></b> POLATLI &nbsp; / &nbsp; 06<small>HAVVA • İKBAL • MERT &nbsp; • &nbsp; V 3.0</small></div>
-<footer><span>↑ ↓ &nbsp; SEÇ &nbsp; &nbsp; &nbsp; ENTER &nbsp; ONAYLA</span><span>Havva’ya özel</span></footer></main>
+
+<!-- AAA LIVE 3D CINEMATIC MAIN MENU (3-Hero Real Polatlı Diorama!) -->
+<main id="menu" class="layer">
+ <div class="mHeader"><div class="stamp"><i class="stripe"></i>FEWARE STUDIOS</div><div class="rightMark"><b></b>GERÇEK POLATLI • 11 MAHALLE<small>HAVVA • İKBAL • MERT &nbsp; • &nbsp; SÜRÜM 7.0</small></div></div>
+ <div class="mBody">
+  <div class="tag">ANKARA &nbsp; / &nbsp; POLATLI AÇIK DÜNYA</div>
+  <h1>HAVVA<span>SIMULATOR</span></h1>
+  <div class="mPills"><span>ŞEHİTLİK &amp; FATİH MAH.</span><span>4 SAFEHOUSE</span><span>HELİKOPTER</span><span>3 KARAKTER</span></div>
+  <div class="navLine" id="startNav">
+   <button id="start" class="sel"><small>01</small><span id="startText">OYUNA BAŞLA</span></button>
+   <button id="freeBtn"><small>02</small>SERBEST DOLAŞIM</button>
+   <button id="chaptersBtn"><small>03</small>ŞEHİR HİKÂYELERİ</button>
+   <button id="setupBtn"><small>04</small>AYARLAR</button>
+   <button id="helpBtn"><small>05</small>KONTROLLER</button>
+   <button id="quitBtn" hidden><small>06</small>ÇIKIŞ</button>
+  </div>
+ </div>
+ <footer><span><kbd>↑</kbd><kbd>↓</kbd> SEÇ &nbsp;&nbsp; <kbd>ENTER</kbd> BAŞLAT &nbsp;&nbsp; <kbd>C</kbd> KARAKTER &nbsp;&nbsp; <kbd>F</kbd> ARAÇ / HELİKOPTER</span><span>Polatlı • 06</span></footer>
+</main>
+
+<!-- AUTHENTIC AAA GTA V GAMEPLAY HUD -->
 <section id="hud" class="layer" hidden>
-<div id="townSight" hidden></div><div id="townAmmo" hidden></div><div id="wanted" hidden></div><div id="shortcuts"><kbd>C</kbd> KARAKTER / BULUŞ <kbd>Tab</kbd> SİLAH <kbd>T</kbd> TELEFON <kbd>L</kbd> ŞEHİR <kbd>J</kbd> HİKÂYELER</div><div id="life"></div><div id="pickup" hidden></div><div id="dispatch" hidden></div><div id="timed" hidden></div><div id="job"><div class="small" id="episode"></div><div id="objective"></div></div>
-<div id="time"><div id="weatherText"></div><div id="clock"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span id="hour"></span></div><div class="small" style="justify-content:flex-end;font-size:12px"><kbd>M</kbd> HARİTA</div><div id="balance"></div></div>
-<div id="radar"><canvas id="mini" width="460" height="460"></canvas></div><div id="street"></div>
-<div id="action" hidden></div><div id="speed" hidden></div><div id="toast" hidden></div>
-<div id="target"><svg viewBox="0 0 40 43"><path fill="#ffcf35" stroke="#242838" stroke-width="2" d="M20 41L3 20 20 2 37 20Z"/><circle cx="20" cy="20" r="6" fill="#182336"/></svg><span></span></div></section>
+ <div id="townSight" hidden></div><div id="townAmmo" hidden></div><div id="wanted" hidden><div id="wantedStars"></div><small id="wantedSub"></small></div>
+ <div id="shortcuts" hidden></div>
+ <div id="life" hidden></div><div id="stuntBanner" hidden></div><div id="pickup" hidden></div><div id="dispatch" hidden></div><div id="timed" hidden></div>
+ <div id="job"><div class="small" id="episode"></div><div id="objective"></div></div>
+ <div id="time">
+  <div id="weatherText"></div>
+  <div id="clock"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span id="hour"></span></div>
+  <div id="balance"></div>
+ </div>
+ <div id="street"></div>
+ <div id="radarWrap">
+  <div id="radar"><canvas id="mini" width="520" height="338"></canvas></div>
+  <div id="gtaBars"><span><div id="hp" style="width:100%"></div></span><span><b id="enBar" style="width:100%"></b></span><span><b id="abBar" style="width:100%"></b></span></div>
+  <b id="fdBar"></b>
+ </div>
+ <div id="action" hidden></div><div id="speed" hidden></div><div id="toast" hidden></div>
+ <div id="target"><svg viewBox="0 0 40 43"><path fill="#ffcf35" stroke="#10151e" stroke-width="2" d="M20 41L3 20 20 2 37 20Z"/><circle cx="20" cy="20" r="6" fill="#0d121a"/></svg><span></span></div>
+</section>
+
+<!-- AUTHENTIC GTA V STYLE FULL-SCREEN PAUSE MENU (Esc / P) -->
+<section id="pauseScreen" class="layer" hidden>
+ <header class="gvHead">
+  <div class="gvTitle"><b>POLATLI</b><small id="pLoc">Cumhuriyet Mah. • 10:14</small></div>
+  <div class="gvProfile">
+   <div class="gvMoney"><b id="pHero">HAVVA</b><span id="pCash">₺320</span><small id="pBank">BANKA ₺0</small></div>
+   <img id="pAvatar" src="HAVVA_IMG" alt="">
+  </div>
+ </header>
+ <nav class="gvTabs" id="pTabs">
+  <button data-tab="map" class="on">HARİTA</button>
+  <button data-tab="jobs">GÖREVLER</button>
+  <button data-tab="homes">EMLAK</button>
+  <button data-tab="crew">EKİP</button>
+  <button data-tab="radio">RADYO</button>
+  <button data-tab="opts">AYARLAR</button>
+  <button data-tab="game">OYUN</button>
+ </nav>
+ <div class="gvBody" id="pMain"></div>
+ <footer class="gvFoot">
+  <span><kbd>Q</kbd><kbd>E</kbd> SEKME &nbsp;&nbsp; <kbd>M</kbd> TAM HARİTA &nbsp;&nbsp; <kbd>ESC</kbd> DEVAM ET</span>
+  <button id="pResumeBtn" class="gvResumeBtn">OYUNA DÖN [ESC]</button>
+ </footer>
+</section>
+
+<!-- AUTHENTIC GTA V FULL-SCREEN POLATLI MAP (M) -->
+<section id="mapLayer" class="layer" hidden>
+ <div class="mapHead">
+  <div class="mhLeft"><b>POLATLI HARİTASI</b><span id="mapGps">39.5818°N • 32.1400°E</span></div>
+  <div class="mhCtrl">
+   <button id="mapSatBtn">UYDU</button>
+   <button id="mapZoomIn">+</button>
+   <button id="mapZoomOut">−</button>
+   <button id="mapCenterBtn">KONUM</button>
+   <button id="closeMap" class="play">KAPAT [M]</button>
+  </div>
+ </div>
+ <div class="mapBody">
+  <div class="mapCanvasWrap"><canvas id="map"></canvas><div class="mapLegend"><span>● Sarı: Görev</span><span>● Mor: GPS İşareti</span><span>● H: Helikopter</span><span>● Ev: Safehouse</span><span>Sürükle: Kaydır • Tekerlek: Yaklaş</span></div></div>
+  <aside>
+   <div class="mapFilters" id="mapFilters">
+    <button data-f="all" class="on">TÜMÜ</button>
+    <button data-f="homes">EVLER</button>
+    <button data-f="story">HİKÂYE</button>
+    <button data-f="services">HİZMET</button>
+   </div>
+   <div class="mapMissionBox"><div class="small gold" id="mapJob"></div><p id="mapText"></p></div>
+   <div id="poiList"></div>
+   <div class="mapBtns">
+    <button id="travel" hidden>HIZLI SEYAHAT</button>
+    <button id="unpin">GPS İŞARETİNİ KALDIR</button>
+   </div>
+  </aside>
+ </div>
+</section>
+
 <section id="modal" class="layer" hidden><div id="box"></div></section>
-<section id="mapLayer" class="layer" hidden><canvas id="map"></canvas><aside><div class="tag">ANKARA</div><h2>POLATLI</h2><div class="small gold" id="mapJob"></div><p id="mapText"></p><div id="poiList"></div><button id="travel" hidden>HIZLI SEYAHAT</button><p>Sarı çizgi görev rotasıdır. Bir konum seçerek rota oluştur veya hızlı seyahat et.</p><button id="unpin">İŞARETİ KALDIR</button><button class="play" id="closeMap">GERİ DÖN &nbsp; [ M ]</button></aside></section>
-<div id="load" class="layer"><span>FEWARE STUDIOS &nbsp; / &nbsp; POLATLI</span></div>
-<section id="splash" class="layer" hidden><div class="spWrap"><div class="spMark"><i class="stripe"></i></div><div class="spTitle">FEWARE</div><div class="spLine"></div><div class="spSub">STUDIOS</div><div class="spNote">SUNAR</div></div></section>
+<div id="load" class="layer" hidden></div>
+<section id="splash" class="layer"><div class="spWrap"><div class="spMark"><i class="stripe"></i></div><div class="spTitle">FEWARE</div><div class="spLine"></div><div class="spSub">STUDIOS</div><div class="spNote">SUNAR</div></div></section>
 <script>/*BUNDLE*/</script></body></html>
