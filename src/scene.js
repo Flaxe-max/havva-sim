@@ -69,7 +69,7 @@ for(const geo of [cube,ball,pole,cone]){
 }
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:.06}),chunk=new Map(),dummy=new T.Object3D()
 export function staticMesh(geo,x,y,z,w,h,d,color,ry=0,rx=0,rz=0,mat=paint,sh=true){
- const key=[geo.id,mat.id,sh,Math.floor(x/80),Math.floor(z/80)].join()
+ const key=[geo.id,mat.id,sh,Math.floor(x/220),Math.floor(z/220)].join()
  if(!chunk.has(key))chunk.set(key,{geo,mat,sh,list:[]})
  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz,'YXZ');dummy.updateMatrix()
  chunk.get(key).list.push([dummy.matrix.clone(),new T.Color(color)])
@@ -83,11 +83,18 @@ export function batch(){
  chunk.clear()
 }
 export const box=(...a)=>staticMesh(cube,...a),sphere=(...a)=>staticMesh(ball,...a),post=(...a)=>staticMesh(pole,...a),spire=(...a)=>staticMesh(cone,...a)
+const labelMatCache=new Map()
 export function label(title,x,y,z,w,h,bg,ink,angle=0,size=76){
- const texture=canvas(Math.round(Math.min(1408,Math.max(128,160*w/h))),160,(c,W,H)=>{
-  c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=ink;c.font='900 '+size+'px Segoe UI';c.textAlign='center';c.textBaseline='middle';c.fillText(title,W/2,H/2-3,W-40)
- })
- let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}))
+ const key=title+'|'+bg+'|'+ink
+ let mat=labelMatCache.get(key)
+ if(!mat){
+  const H=isMobile?64:96,W=Math.round(Math.min(isMobile?384:640,Math.max(64,H*w/h))),sc=H/160
+  const texture=canvas(W,H,(c,cw,ch)=>{
+   c.fillStyle=bg;c.fillRect(0,0,cw,ch);c.fillStyle=ink;c.font='900 '+Math.round(size*sc)+'px Segoe UI';c.textAlign='center';c.textBaseline='middle';c.fillText(title,cw/2,ch/2-2*sc,cw-20*sc)
+  })
+  mat=new T.MeshBasicMaterial({map:texture});labelMatCache.set(key,mat)
+ }
+ let m=new T.Mesh(new T.PlaneGeometry(w,h),mat)
  m.position.set(x,y,z);m.rotation.y=angle;scene.add(m)
  return m
 }

@@ -22,17 +22,25 @@ export function weather(){
  }
  const attr=new T.BufferAttribute(arr,3);g.setAttribute('position',attr)
  const rain=new T.LineSegments(g,new T.LineBasicMaterial({color:0xe4f4ff,transparent:true,opacity:.46,depthWrite:false}));rain.frustumCulled=false;scene.add(rain)
- let roads=[],buildings=[]
+ let roads=[],buildings=[],seenMat=new Set()
  scene.traverse(o=>{
- if(o.isMesh&&o.material?.normalMap&&o.material?.map?.isCanvasTexture)roads.push(o.material)
- if(o.isInstancedMesh&&o.material?.emissiveMap)buildings.push(o.material)
+ if(o.isMesh&&o.material&&!seenMat.has(o.material.id)){
+  seenMat.add(o.material.id)
+  if(o.material.map?.isCanvasTexture&&(o.material.normalMap||o.material.roughness<.82))roads.push(o.material)
+  else if(o.isInstancedMesh&&o.material.emissiveMap)buildings.push(o.material)
+ }
  })
  let bulbs=new T.MeshBasicMaterial({color:0xffe6a9})
  let soft=canvas(96,96,c=>{let gradient=c.createRadialGradient(48,48,1,48,48,48);gradient.addColorStop(0,'#ffffddeb');gradient.addColorStop(.2,'#fed58142');gradient.addColorStop(1,'#ffad4300');c.fillStyle=gradient;c.fillRect(0,0,96,96)})
  let mat=new T.SpriteMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),glow=[]
- for(let [x,z] of lamps){
+ let poolGeo=new T.PlaneGeometry(13,13)
+ let poolMat=new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.49})
+ for(let i=0;i<lamps.length;i++){
+  if(isMobile&&i%2===1)continue
+  const [x,z]=lamps[i]
   let sprite=new T.Sprite(mat);sprite.position.set(x,6.87,z);sprite.scale.setScalar(5.9);scene.add(sprite)
-  let pool=new T.Mesh(new T.PlaneGeometry(13,13),new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.49}));pool.rotation.x=-PI/2;pool.position.set(x,.072,z);scene.add(pool)
+  let pool=isMobile?null:new T.Mesh(poolGeo,poolMat)
+  if(pool){pool.rotation.x=-PI/2;pool.position.set(x,.072,z);scene.add(pool)}
   glow.push([sprite,pool])
  }
  let wetRoad=0,storm=0,nextFlash=0
@@ -61,7 +69,11 @@ export function weather(){
  scene.fog.density=mix(scene.fog.density,inside?.0024:kind===4?.012:.00074+.0026*storm,damp)
  wetRoad=Math.max(wetRoad-dt*.016,ambience.rain);for(let material of roads)material.roughness=.91-.64*wetRoad
  for(let material of buildings){material.emissive.set(0xffbd6e);material.emissiveIntensity=outage?0:night*(material.emissiveMap?1.51:.084)}
- for(let [sprite,pool] of glow){sprite.visible=pool.visible=!outage&&night>.06&&sprite.position.distanceToSquared(camera.position)<13000;mat.opacity=night}
+ for(let [sprite,pool] of glow){
+  const v=!outage&&night>.06&&sprite.position.distanceToSquared(camera.position)<13000
+  sprite.visible=v;if(pool)pool.visible=v
+ }
+ mat.opacity=night;poolMat.opacity=night*.49
  rain.visible=!inside&&ambience.rain>.03
  if(rain.visible){
  rain.position.copy(camera.position);rain.material.opacity=.51*ambience.rain

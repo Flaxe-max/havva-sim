@@ -3,7 +3,7 @@ import {coach,detailBike} from './coach'
 import {coated} from './film'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
-import {scene,group,part,link,rounded,shadow,V,PI,clamp,mix} from './scene'
+import {scene,group,part,link,rounded,shadow,V,PI,clamp,mix,isMobile} from './scene'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {LANDMARKS,ROAD_NODES,ROAD_NODE_CLS,OSM_ROADS,ROAD_WIDTH as ROAD_W} from './polatli-data'
 import {safeSpot} from './city'
@@ -18,15 +18,20 @@ const spillTexture=canvas(96,96,c=>{
  c.fillStyle=g;c.fillRect(0,0,96,96)
 })
 const spill=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:spillTexture,blending:T.AdditiveBlending,opacity:.52})
-const backGlow=new T.SpriteMaterial({color:0xff2b15,map:spillTexture,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.35})
+const backGlowOn=new T.SpriteMaterial({color:0xff2b15,map:spillTexture,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9})
+const backGlowDim=new T.SpriteMaterial({color:0xff2b15,map:spillTexture,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.35})
 const nitroMat=new T.MeshBasicMaterial({color:0x5ce8ff,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false})
 const patch=new T.PlaneGeometry(1,1)
 const rubber=0x1c2028,metal=0xb4bdc1,red=0xc5382c
 const chrome=new T.MeshStandardMaterial({color:0xdddee5,metalness:.46,roughness:.24})
-const tire=new T.CylinderGeometry(.5,.5,1,28),torus=new T.TorusGeometry(.282,.067,10,28)
+const tire=new T.CylinderGeometry(.5,.5,1,isMobile?14:28),torus=new T.TorusGeometry(.282,.067,8,isMobile?14:28)
 const flameGeo=new T.ConeGeometry(.16,1.15,10)
 export const rides=[],traffic=[],parked=[]
 
+const aiPlatePool=Array.from({length:isMobile?4:10},(_,idx)=>{
+ const p='06 PLT '+(104+(idx*37)%890)
+ return new T.MeshBasicMaterial({map:canvas(192,48,c=>{c.fillStyle='#f4f6fa';c.fillRect(0,0,192,48);c.fillStyle='#1348a8';c.fillRect(0,0,26,48);c.fillStyle='#fff';c.font='bold 18px Segoe UI';c.fillText('TR',3,34);c.fillStyle='#111622';c.font='bold 27px Segoe UI';c.fillText(p,33,34)})})
+})
 export function vehicle(bike,x,z,yaw,color,ai=false){
  color=coated(color);let root=group(scene,x,.033,z);root.rotation.y=yaw
  let body=group(root),wheels=[],fronts=[],door=null,otherDoor=null,steer=null
@@ -91,16 +96,17 @@ export function vehicle(bike,x,z,yaw,color,ai=false){
  for(let s of [-1,1]){
   const pool=new T.Mesh(patch,spill)
   pool.position.set(.92*s,.038,5.52);pool.scale.set(3.84,8.04,1);pool.rotation.x=-PI/2;beams.add(pool)
-  const lamp=new T.Sprite(backGlow.clone());lamp.scale.set(1.18,.45,1);lamp.position.set(.69*s,.697,-2.28);body.add(lamp);brakeSprites.push(lamp)
+  const lamp=new T.Sprite(backGlowDim);lamp.scale.set(1.18,.45,1);lamp.position.set(.69*s,.697,-2.28);body.add(lamp);brakeSprites.push(lamp)
  }
  // Nitro exhaust flame cone (hidden unless boosting!)
  const flame=new T.Mesh(flameGeo,nitroMat)
  flame.rotation.x=-PI/2;flame.position.set(bike?-.22:-.52,bike?.42:.36,bike?-1.42:-2.75);flame.visible=false;body.add(flame)
 
  let plateNo='06 PLT '+(104+((rides.length+traffic.length)*37)%890)
- const plateTex=canvas(192,48,c=>{c.fillStyle='#f4f6fa';c.fillRect(0,0,192,48);c.fillStyle='#1348a8';c.fillRect(0,0,26,48);c.fillStyle='#fff';c.font='bold 18px Segoe UI';c.fillText('TR',3,34);c.fillStyle='#111622';c.font='bold 27px Segoe UI';c.fillText(plateNo,33,34)})
- const plateMesh=part(body,0,bike?.56:.54,bike?-.92:-2.28,bike?.28:.56,bike?.12:.14,.02,new T.MeshBasicMaterial({map:plateTex}))
+ const plateMat=ai?aiPlatePool[(traffic.length+parked.length)%aiPlatePool.length]:new T.MeshBasicMaterial({map:canvas(192,48,c=>{c.fillStyle='#f4f6fa';c.fillRect(0,0,192,48);c.fillStyle='#1348a8';c.fillRect(0,0,26,48);c.fillStyle='#fff';c.font='bold 18px Segoe UI';c.fillText('TR',3,34);c.fillStyle='#111622';c.font='bold 27px Segoe UI';c.fillText(plateNo,33,34)})})
+ const plateMesh=part(body,0,bike?.56:.54,bike?-.92:-2.28,bike?.28:.56,bike?.12:.14,.02,plateMat)
  plateMesh.rotation.y=PI
+ if(ai&&isMobile)body.traverse(o=>{if(o.isMesh)o.castShadow=false})
  let car={beams,brakeSprites,flame,driver,bike,ai:!!ai,parked:false,driverAlive:!!ai,driverHp:1,hp:100,maxHp:100,destroyed:false,burnT:0,vfxCd:0,root,body,wheels,fronts,door,otherDoor,steer,speed:0,yaw,turn:0,wheelie:0,nitro:100,boosting:false,braking:false,sirenOn:false,home:[x,z,yaw],radius:bike?.55:1.12,name:bike?'Motosiklet':'Otomobil',plate:plateNo,plateMesh}
  ;(ai?traffic:rides).push(car)
  return car
@@ -150,10 +156,11 @@ export function garage(){
    part(v.body,0,1.02,-1.67,1.64,.05,.94,0x28262b)
   }
  }
- // 56 Real Polatlı AI Traffic Vehicles — weighted toward busy main boulevards & avenues!
+ // Streamed AI Traffic Vehicles — lightweight 30-car pool on mobile (full 56 on desktop), zero city congestion!
+ const trafficCount=isMobile?30:56
  const mainNodes=ROAD_NODES.map((_,i)=>i).filter(i=>(ROAD_NODE_CLS?.[i]||0)>=1)
  const poolNodes=mainNodes.length>=32?mainNodes:ROAD_NODES.map((_,i)=>i)
- for(let i=0;i<56;i++){
+ for(let i=0;i<trafficCount;i++){
   const ni=(i<44?poolNodes[(i*Math.max(1,Math.floor(poolNodes.length/44)))%poolNodes.length]:(i*13)%ROAD_NODES.length)
   const [nx,nz]=ROAD_NODES[ni]
   const isTaxi=i%5===1,isDolmus=i%7===4,isPickup=i%9===7
@@ -193,8 +200,9 @@ export function animateVehicle(car,dt){
   if(car.boosting){car.flame.scale.set(.9+Math.random()*.35,.85+Math.random()*.6,.9+Math.random()*.35)}
  }
  if(car.brakeSprites){
-  const op=car.braking?.92:(car.beams?.visible?.35:0)
-  for(const s of car.brakeSprites){s.visible=op>.01;s.material.opacity=op}
+  const vis=car.braking||!!car.beams?.visible
+  const targetMat=car.braking?backGlowOn:backGlowDim
+  for(const s of car.brakeSprites){s.visible=vis;if(vis&&s.material!==targetMat)s.material=targetMat}
  }
 }
 
@@ -237,12 +245,24 @@ function retargetIdle(clip,bones,hipScale){
  return new T.AnimationClip('Idle_Retarget',clip.duration,tracks)
 }
 
+function downscaleTex(t,maxSz=512){
+ const im=t?.image
+ if(!im||!im.width||Math.max(im.width,im.height)<=maxSz)return
+ const sc=maxSz/Math.max(im.width,im.height),w=Math.max(64,Math.round(im.width*sc)),h=Math.max(64,Math.round(im.height*sc))
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h
+ cv.getContext('2d').drawImage(im,0,0,w,h)
+ if(typeof im.close==='function')im.close()
+ t.image=cv;t.needsUpdate=true
+}
 async function loadAvatar(b64,idleTemplate=null,havvaHipY=.97){
  let file=Uint8Array.from(atob(b64),v=>v.charCodeAt(0))
  let {scene:model,animations}=await new GLTFLoader().parseAsync(file.buffer,'')
  let bones={},mixer=new T.AnimationMixer(model)
  model.traverse(o=>{
-  if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material.side=T.FrontSide;o.material.roughness=1;o.material.metalness=0}
+  if(o.isMesh){
+   o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material.side=T.FrontSide;o.material.roughness=1;o.material.metalness=0
+   if(isMobile)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'])if(o.material[k])downscaleTex(o.material[k],512)
+  }
   if(o.isBone)bones[normBone(o.name)]=o
  })
  const findClip=n=>animations.find(a=>a.name.toLowerCase().includes(n))

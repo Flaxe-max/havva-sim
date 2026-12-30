@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js'
-import {scene,clamp,mix,V} from './scene'
+import {scene,clamp,mix,V,isMobile} from './scene'
 import {prop} from './studio'
 import polisGlb from '../assets/npc-polis.glb'
 import vendorGlb from '../assets/npc-vendor.glb'
@@ -38,6 +38,15 @@ function retargetIdle(clip,bones,hipScale){
  return new T.AnimationClip('Idle_NPC',clip.duration,tracks)
 }
 
+function downscaleNpcTex(t,maxSz=384){
+ const im=t?.image
+ if(!im||!im.width||Math.max(im.width,im.height)<=maxSz)return
+ const sc=maxSz/Math.max(im.width,im.height),w=Math.max(64,Math.round(im.width*sc)),h=Math.max(64,Math.round(im.height*sc))
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h
+ cv.getContext('2d').drawImage(im,0,0,w,h)
+ if(typeof im.close==='function')im.close()
+ t.image=cv;t.needsUpdate=true
+}
 async function loadTemplate(key,b64,idleTemplate,havvaHipY){
  const bytes=Uint8Array.from(atob(b64),v=>v.charCodeAt(0))
  const {scene:model,animations}=await new GLTFLoader().parseAsync(bytes.buffer,'')
@@ -47,6 +56,7 @@ async function loadTemplate(key,b64,idleTemplate,havvaHipY){
    // Disable expensive shadow-map skinning pass on background NPC clones (they have clean ground shadow blobs!)
    o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false
    o.material.side=T.FrontSide;o.material.roughness=.86;o.material.metalness=.06
+   if(isMobile)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'])if(o.material[k])downscaleNpcTex(o.material[k],384)
   }
   if(o.isBone)bones[normBone(o.name)]=o
  })

@@ -161,7 +161,8 @@ export function populateCity(){
 
  // 7. ALL Parked Sedans in Polatlı are now REAL 100% DRIVABLE & DESTRUCTIBLE vehicles!
  const carCols=[0x3d5b76,0xba4337,0xd8ccba,0x4c6252,0xd6a638,0x364a63,0x8d3a3a,0x4e555e,0xf4be2a,0x2b323e,0xe5e5e0]
- OSM_PARKED.forEach(([x,z,yaw],i)=>parkedCar(x,z,yaw,carCols[i%carCols.length]))
+ const parkedStep=OSM_PARKED.length>36&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)?2:1
+ for(let i=0;i<OSM_PARKED.length;i+=parkedStep){const [x,z,yaw]=OSM_PARKED[i];parkedCar(x,z,yaw,carCols[i%carCols.length])}
  const bmk=LANDMARKS.bmk_yasam
  parkedCar(bmk.x-15,bmk.z+21.2,.18,0xd9dce0)
  parkedCar(bmk.x-10,bmk.z+21.2,.05,0xb82e2b)

@@ -26,12 +26,19 @@ const height=(x,y)=>heights[(x&255)+(y&255)*N]
 const grain=data((x,y,h)=>[h*255,92+h*197,255])
 const bump=data((x,y,h)=>[128+920*(height(x-1,y)-height(x+1,y)),128+920*(height(x,y-1)-height(x,y+1)),248])
 export function ground(map,kind=0){
- const roughnessMap=grain.clone(),normalMap=bump.clone()
- for(const m of [roughnessMap,normalMap]){m.repeat.copy(map.repeat);m.needsUpdate=true}
- return new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(.54,.54),roughnessMap,roughness:kind===0?.78:.96,envMapIntensity:kind===0?.55:.36})
+ // Share global grain & bump textures directly instead of cloning 700+ duplicate WebGL textures!
+ if(isMob)return new T.MeshStandardMaterial({map,roughness:kind===0?.78:.96,envMapIntensity:kind===0?.45:.3})
+ return new T.MeshStandardMaterial({map,normalMap:bump,normalScale:new T.Vector2(.54,.54),roughnessMap:grain,roughness:kind===0?.78:.96,envMapIntensity:kind===0?.55:.36})
 }
+const coatedCache=new Map()
 export function coated(color){
- return new T.MeshPhysicalMaterial({color,roughness:.24,roughnessMap:grain,metalness:.36,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.55})
+ const key=String(color)+(isMob?'_m':'')
+ if(coatedCache.has(key))return coatedCache.get(key)
+ const mat=isMob
+  ?new T.MeshStandardMaterial({color,roughness:.24,metalness:.36,envMapIntensity:1.25})
+  :new T.MeshPhysicalMaterial({color,roughness:.24,roughnessMap:grain,metalness:.36,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.55})
+ coatedCache.set(key,mat)
+ return mat
 }
 export const settings={fx:true,blur:true,mirrors:true}
 const mirrors=[]

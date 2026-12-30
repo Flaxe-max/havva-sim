@@ -10,7 +10,8 @@ import {isNpcReady,createRiggedInstance} from './npcs3d'
 
 const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,envMapIntensity:.3})
 const phoneMat=new T.MeshBasicMaterial({color:0x8beaff})
-const blob=new T.SphereGeometry(1,14,10)
+const phoneGeo=new T.BoxGeometry(.055,.11,.015)
+const blob=new T.SphereGeometry(1,isMobile?10:14,isMobile?8:10)
 export const people=[]
 export const visibleNpcs=[]
 export const npcEvent={shotT:-99,shotX:0,shotZ:0,stuntT:-99,stuntX:0,stuntZ:0,carX:0,carZ:0,carSp:0}
@@ -57,7 +58,7 @@ function stitch(root){
  root.traverse(g=>{if(g.userData.parts)parts.push(g)})
  for(let g of parts){
   let geo=mergeGeometries(g.userData.parts)
-  let obj=new T.Mesh(geo,fabric);obj.castShadow=obj.receiveShadow=true;g.add(obj)
+  let obj=new T.Mesh(geo,fabric);obj.castShadow=!isMobile;obj.receiveShadow=true;g.add(obj)
   g.userData.parts.forEach(q=>q.dispose());delete g.userData.parts
  }
 }
@@ -86,7 +87,7 @@ export function walker(x,z,len,speed,kind='',floor=0,dirX=1,dirZ=0){
   arm.rotation.z=s*.112
   profile(fore,top,[[-.24,0],[-.05,.05],[.03,0]])
   oval(fore,skin,0,-.282,.01,.036,.076,.046)
-  if(s===-1&&!kind){phoneMesh=new T.Mesh(new T.BoxGeometry(.055,.11,.015),phoneMat);phoneMesh.position.set(0,-.27,.05);phoneMesh.visible=false;fore.add(phoneMesh)}
+  if(s===-1&&!kind){phoneMesh=new T.Mesh(phoneGeo,phoneMat);phoneMesh.position.set(0,-.27,.05);phoneMesh.visible=false;fore.add(phoneMesh)}
   limbs.push({leg,shin,arm,fore,s})
  }
  stitch(root);shadow(root,.95,.62)

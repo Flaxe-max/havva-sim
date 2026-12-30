@@ -14,7 +14,7 @@ import {kartaltepe} from './mall'
 import {walker,actors} from './people'
 import {ground,fountain} from './film'
 import * as T from 'three'
-import {V,scene,PI,box,sphere,post,spire,label,batch,pick,rand,clamp,canvas,staticMesh,group,part} from './scene'
+import {V,scene,PI,box,sphere,post,spire,label,batch,pick,rand,clamp,canvas,staticMesh,group,part,isMobile} from './scene'
 import {WORLD,ROAD_WIDTH,LANDMARKS,DISTRICTS,STUNT_RAMPS,OSM_ROADS,OSM_RAILS,OSM_PARKS,OSM_SHOPS,OSM_BUILDINGS,OSM_COURTYARDS,OSM_SIDEWALKS,OSM_TREES,ROAD_NODES} from './polatli-data'
 
 export const walls=[],footprints=[],trees=[],people=[],crossings=[],roads=[],flags=[],lamps=[]
@@ -114,13 +114,14 @@ export function streetAt(x,z){
 
 // High-Detail Realistic PBR Ground Surfaces (Rich Asphalt, Warm Turkish Kilit Taşı Sidewalks, Lush Grass, Plaza Stone, Steppe)
 function surface(kind){
- let t=canvas(512,512,(c,w,h)=>{
+ const sz=isMobile?256:512,sc=sz/512
+ let t=canvas(sz,sz,(c,w,h)=>{
   c.fillStyle=['#313640','#b2a898','#497536','#c4b7a3','#b29b6e'][kind];c.fillRect(0,0,w,h)
   if(kind===0){
-   c.fillStyle='rgba(14,17,22,0.3)';c.fillRect(78,0,104,h);c.fillRect(330,0,104,h)
-   for(let i=0;i<3200;i++){c.fillStyle=rand()>.5?'rgba(255,255,255,0.065)':'rgba(0,0,0,0.14)';c.fillRect(rand()*w,rand()*h,2,2)}
+   c.fillStyle='rgba(14,17,22,0.3)';c.fillRect(78*sc,0,104*sc,h);c.fillRect(330*sc,0,104*sc,h)
+   for(let i=0;i<Math.round(3200*sc);i++){c.fillStyle=rand()>.5?'rgba(255,255,255,0.065)':'rgba(0,0,0,0.14)';c.fillRect(rand()*w,rand()*h,2,2)}
   }else if(kind===1||kind===3){
-   let s=kind===1?22:44
+   let s=(kind===1?22:44)*sc
    for(let j=0;j<h;j+=s)for(let i=-s;i<w;i+=s*2){
     let x=i+(j/s%2)*s
     c.fillStyle=['rgba(66,56,48,0.11)','rgba(148,122,102,0.11)','rgba(40,36,33,0.07)'][Math.floor(rand()*3)]
@@ -129,7 +130,7 @@ function surface(kind){
     c.strokeStyle='#ffffff2b';c.strokeRect(x+1,j+1,2*s-2,s-2)
    }
   }else if(kind===2){
-   for(let i=0;i<2400;i++){c.fillStyle=rand()>.5?'rgba(116,166,64,0.34)':'rgba(34,64,25,0.32)';c.fillRect(rand()*w,rand()*h,3,5)}
+   for(let i=0;i<Math.round(2400*sc);i++){c.fillStyle=rand()>.5?'rgba(116,166,64,0.34)':'rgba(34,64,25,0.32)';c.fillRect(rand()*w,rand()*h,3,5)}
   }
   let pixels=c.getImageData(0,0,w,h)
   for(let i=0;i<pixels.data.length;i+=4){let v=(rand()-.5)*(kind===0?22:18);for(let j=0;j<3;j++)pixels.data[i+j]=clamp(pixels.data[i+j]+v,0,255)}
@@ -139,9 +140,14 @@ function surface(kind){
  return t
 }
 const textures=[0,1,2,3,4].map(surface)
+const groundMats=textures.map((t,k)=>ground(t,k))
 function floor(x,z,w,d,k,y=0,angle=0){
- let t=textures[k].clone();t.repeat.set(Math.max(1,w/6),Math.max(1,d/6));t.needsUpdate=true
- let m=new T.Mesh(new T.PlaneGeometry(w,d),ground(t,k));m.position.set(x,y,z);m.rotation.order='YXZ';m.rotation.y=angle;m.rotation.x=-PI/2;m.receiveShadow=true;scene.add(m)
+ // Reuse 5 shared ground materials and encode tiling via PlaneGeometry UVs — cuts ~2,100 redundant WebGL textures down to 7!
+ const geo=new T.PlaneGeometry(w,d),uv=geo.attributes.uv
+ const rx=Math.max(1,w/6),ry=Math.max(1,d/6)
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*rx,uv.getY(i)*ry)
+ uv.needsUpdate=true
+ let m=new T.Mesh(geo,groundMats[k]);m.position.set(x,y,z);m.rotation.order='YXZ';m.rotation.y=angle;m.rotation.x=-PI/2;m.receiveShadow=true;scene.add(m)
 }
 
 const white=0xf4ebcf,steel=0x33454a,trim=0xd75d42,glass=0x466678
@@ -310,55 +316,56 @@ function horizonTerrain(){
 // 3: Modern Cedar Wood-Slat & Grey Composite | 4: Pastel Sage-Green Anatolian | 5: Warm Ochre 90s Apartman
 // 6: Blue-Teal Glass Curtain-Wall İş Merkezi | 7: Stone-Base & Whitewashed Müstakil Ev
 function makeFacadeMat(style){
- const map=canvas(512,512,(c,w,h)=>{
+ const rs=isMobile?.5:1,fSz=Math.round(512*rs),mSz=Math.round(256*rs)
+ const map=canvas(fSz,fSz,(c,w,h)=>{
   const bases=['#f5efe5','#eef1f4','#b8694e','#d9dee2','#d7e1d5','#ebd1a7','#253c4e','#f4ece0']
-  c.fillStyle=bases[style]||bases[0];c.fillRect(0,0,w,h)
+  c.save();c.scale(rs,rs);const fw=512,fh=512
+  c.fillStyle=bases[style]||bases[0];c.fillRect(0,0,fw,fh)
 
   // Distinct surface texture per architectural style!
   if(style===2){
    // Authentic horizontal terracotta brick courses with mortar joints!
    c.strokeStyle='rgba(242,232,216,0.34)';c.lineWidth=2
-   for(let y=0;y<h;y+=16){
-    c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()
+   for(let y=0;y<fh;y+=16){
+    c.beginPath();c.moveTo(0,y);c.lineTo(fw,y);c.stroke()
     const off=(y/16%2)*20
-    for(let x=off;x<w;x+=40){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+16);c.stroke()}
+    for(let x=off;x<fw;x+=40){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+16);c.stroke()}
    }
   }else if(style===1){
    // Modern Anthracite & White horizontal geometric banding (contemporary Polatlı sites!)
    for(let row=0;row<2;row++){
-    c.fillStyle='#2f3640';c.fillRect(0,row*256+202,w,54)
-    c.fillStyle='#454e5b';c.fillRect(0,row*256,w,16)
+    c.fillStyle='#2f3640';c.fillRect(0,row*256+202,fw,54)
+    c.fillStyle='#454e5b';c.fillRect(0,row*256,fw,16)
    }
   }else if(style===3){
    // Modern Turkish Wood-Slat Composite cladding (ahşap kompozit dikey çıtalar!) between concrete piers!
    for(let col=0;col<2;col++){
     const sx=col*256+194
-    c.fillStyle='#8c5733';c.fillRect(sx,0,62,h)
+    c.fillStyle='#8c5733';c.fillRect(sx,0,62,fh)
     c.fillStyle='#633a1e'
-    for(let lx=sx;lx<sx+62;lx+=8)c.fillRect(lx,0,2,h)
+    for(let lx=sx;lx<sx+62;lx+=8)c.fillRect(lx,0,2,fh)
    }
-   for(let row=0;row<2;row++){c.fillStyle='#b8c0c8';c.fillRect(0,row*256+232,w,24)}
+   for(let row=0;row<2;row++){c.fillStyle='#b8c0c8';c.fillRect(0,row*256+232,fw,24)}
   }else if(style===6){
    // Sleek Reflective Blue-Teal Commercial Office Curtain Wall!
-   const gr=c.createLinearGradient(0,0,w,h)
+   const gr=c.createLinearGradient(0,0,fw,fh)
    gr.addColorStop(0,'#1c384f');gr.addColorStop(.5,'#2d5c78');gr.addColorStop(1,'#4c839e')
-   c.fillStyle=gr;c.fillRect(0,0,w,h)
+   c.fillStyle=gr;c.fillRect(0,0,fw,fh)
    c.fillStyle='rgba(215,242,255,0.22)'
-   c.beginPath();c.moveTo(40,0);c.lineTo(180,0);c.lineTo(60,h);c.lineTo(0,h);c.fill()
-   c.beginPath();c.moveTo(310,0);c.lineTo(410,0);c.lineTo(290,h);c.lineTo(210,h);c.fill()
+   c.beginPath();c.moveTo(40,0);c.lineTo(180,0);c.lineTo(60,fh);c.lineTo(0,fh);c.fill()
+   c.beginPath();c.moveTo(310,0);c.lineTo(410,0);c.lineTo(290,fh);c.lineTo(210,fh);c.fill()
    c.fillStyle='#1b242e'
-   for(let y=0;y<h;y+=64)c.fillRect(0,y,w,7)
-   for(let x=0;x<w;x+=64)c.fillRect(x,0,7,h)
+   for(let y=0;y<fh;y+=64)c.fillRect(0,y,fw,7)
+   for(let x=0;x<fw;x+=64)c.fillRect(x,0,7,fh)
    c.fillStyle='#ced6de'
-   for(let y=0;y<h;y+=256)c.fillRect(0,y+236,w,20)
-   return
+   for(let y=0;y<fh;y+=256)c.fillRect(0,y+236,fw,20)
   }else{
-   for(let k=0;k<1800;k++){c.fillStyle=k%2?'rgba(255,255,255,0.07)':'rgba(35,28,22,0.05)';c.fillRect(rand()*w,rand()*h,3,3)}
+   for(let k=0;k<1800;k++){c.fillStyle=k%2?'rgba(255,255,255,0.07)':'rgba(35,28,22,0.05)';c.fillRect(rand()*fw,rand()*fh,3,3)}
    for(let row=0;row<2;row++){
     const y0=row*256
     c.fillStyle=style===4?'#bac8b7':style===5?'#c8a678':style===7?'#d5cab8':'#d9d2c5'
-    c.fillRect(0,y0+234,w,22)
-    c.fillStyle='rgba(0,0,0,0.16)';c.fillRect(0,y0+230,w,4)
+    c.fillRect(0,y0+234,fw,22)
+    c.fillStyle='rgba(0,0,0,0.16)';c.fillRect(0,y0+230,fw,4)
     c.fillStyle='rgba(255,255,255,0.32)';c.fillRect(0,y0,16,256);c.fillRect(248,y0,16,256)
    }
   }
@@ -366,7 +373,7 @@ function makeFacadeMat(style){
   // Style-specific window geometry & framing!
   const modern=style===1||style===3
   const frameCol=modern?'#232931':style===5?'#5c3d28':style===7?'#6b452a':'#f6f4ef'
-  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+  if(style!==6)for(let i=0;i<2;i++)for(let j=0;j<2;j++){
    const x=i*256+(modern?28:40),y=j*256+(modern?24:38)
    const ww=modern?(style===3?154:200):176,wh=modern?168:146
    if(!modern){c.fillStyle='#e8e1d5';c.fillRect(x-10,y-18,ww+20,16)}
@@ -383,16 +390,18 @@ function makeFacadeMat(style){
    if(style===7){c.fillStyle='#784b2c';c.fillRect(x-22,y,18,wh);c.fillRect(x+ww+4,y,18,wh)}
    c.fillStyle=modern?'#464e58':'#ede7db';c.fillRect(x-12,y+wh+2,ww+24,12)
   }
+  c.restore()
  })
  map.wrapS=map.wrapT=T.RepeatWrapping
 
- const rough=canvas(256,256,c=>{
+ const rough=isMobile?null:canvas(256,256,c=>{
   c.fillStyle=style===6?'#1e1e1e':'#e4e4e4';c.fillRect(0,0,256,256)
   if(style!==6){c.fillStyle='#191919';for(let i=0;i<2;i++)for(let j=0;j<2;j++)c.fillRect(i*128+18,j*128+18,92,76)}
  })
- rough.wrapS=rough.wrapT=T.RepeatWrapping
+ if(rough)rough.wrapS=rough.wrapT=T.RepeatWrapping
 
- const lights=canvas(256,256,c=>{
+ const lights=canvas(mSz,mSz,c=>{
+  c.save();c.scale(rs,rs)
   c.fillStyle='#000';c.fillRect(0,0,256,256)
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){
    const x=i*128+19,y=j*128+19
@@ -400,9 +409,10 @@ function makeFacadeMat(style){
    c.fillRect(x,y,90,74)
    c.fillStyle='#000';c.fillRect(x+43,y,4,74);c.fillRect(x,y+21,90,3)
   }
+  c.restore()
  })
  lights.wrapS=lights.wrapT=T.RepeatWrapping
- return new T.MeshStandardMaterial({map,roughnessMap:rough,roughness:style===6?.22:.9,metalness:style===6?.48:.14,envMapIntensity:style===6?1.35:.85,emissiveMap:lights,emissive:0xffce88,emissiveIntensity:0})
+ return new T.MeshStandardMaterial({map,...(rough?{roughnessMap:rough}:{}),roughness:style===6?.22:.9,metalness:style===6?.48:.14,envMapIntensity:style===6?1.35:.85,emissiveMap:lights,emissive:0xffce88,emissiveIntensity:0})
 }
 
 const skins=new Map()
@@ -431,11 +441,11 @@ function osmBuilding(x,z,w,d,yaw,floors,kind,shopIdx,idx){
  const hHash=Math.abs(Math.round(x*7+z*13+idx*3))
  const style=kind===2?1:kind===3?7:kind===4?6:(hHash%6) // styles 0..5 for apartments/shops, 6 glass office, 7 müstakil house!
  const modernFlat=style===1||style===3||style===6
- const rw=Math.max(1,Math.round(w/5.2)),rh=Math.max(1,Math.round(h/5.4))
+ const rw=Math.min(isMobile?2:4,Math.max(1,Math.round(w/5.2))),rh=Math.min(isMobile?2:4,Math.max(1,Math.round(h/5.4)))
  const key=style+','+rw+','+rh
  if(!skins.has(key)){
   let mat=makeFacadeMat(style)
-  mat.map.repeat.set(rw,rh);mat.roughnessMap.repeat.set(rw,rh);mat.emissiveMap.repeat.set(rw,rh)
+  mat.map.repeat.set(rw,rh);if(mat.roughnessMap)mat.roughnessMap.repeat.set(rw,rh);mat.emissiveMap.repeat.set(rw,rh)
   skins.set(key,mat)
  }
  // Tint slightly around white so rich style textures (brick, wood-slat, anthracite, sage, ochre, glass) shine true!
@@ -553,7 +563,7 @@ function osmBuilding(x,z,w,d,yaw,floors,kind,shopIdx,idx){
     placeLocal(x,z,ca,sa,s*w*.24,.21,d/2+1.25,.1,.42,.1,0x2a313a,yaw)
    }
   }
-  if((realShop||idx%2===0)&&labelCount<360){
+  if((realShop||idx%2===0)&&labelCount<(isMobile?72:360)){
    labelCount++
    const sx=x+sa*(d/2+.42),sz=z+ca*(d/2+.42)
    label(shopName,sx,2.88,sz,Math.min(7.6,w*.84),.58,signBg,'#fff8e6',yaw,102)

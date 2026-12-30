@@ -177,12 +177,14 @@ const pw=require('playwright-core'),assert=require('node:assert/strict')
   await mp.waitForFunction(()=>window.test,{timeout:20000})
   await mp.tap('#freeBtn')
   await mp.waitForSelector('#joystick')
-  // Wait 1.5s, equip gun & grenade, fire burst + explode grenade, run continuously for 5.5s to ensure ZERO black screen / freeze!
+  // Simulate real mobile walking + camera drag + gunfire + grenade explosion for 5+ seconds!
   await mp.evaluate(()=>{
    test.teleport(40,120,0)
-   test.ops.equip(1)
+   test.touchState.active=true;test.touchState.y=-1;test.touchState.x=0
   })
-  await mp.waitForTimeout(1500)
+  await mp.waitForTimeout(1200)
+  const walkedDist=await mp.evaluate(()=>{const d=Math.hypot(test.p.x-40,test.p.z-120);test.touchState.reset();test.ops.equip(1);return d})
+  assert(walkedDist>1.2,'Mobile analog stick should walk forward, moved '+walkedDist)
   const mPerf=await mp.evaluate(()=>{
    const ts=[]
    for(let i=0;i<24;i++){

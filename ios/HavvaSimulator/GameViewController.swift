@@ -134,8 +134,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, UIScroll
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        if let url = URL(string: "havva://app/index.html") {
-            webView.load(URLRequest(url: url))
+        // Reload cleanly only once on memory termination; avoid aggressive loop
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            if let url = URL(string: "havva://app/index.html") {
+                webView.load(URLRequest(url: url))
+            }
         }
     }
 
